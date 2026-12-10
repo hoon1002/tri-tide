@@ -104,6 +104,8 @@ export const TurnRecordSchema = z.object({
     z.object({ from: F, to: z.union([F, z.literal('all')]), secret: z.boolean(), text: z.string(), intercepted: z.boolean().optional(), interceptedBy: z.array(F).optional() }),
   ),
   chronicle: ChronicleSchema,
+  /** 10턴마다 사관이 쓰는 장(章) 요약 (LLM 모드) */
+  chapter: z.object({ title: z.string(), summary: z.string(), fromTurn: z.number(), toTurn: z.number() }).optional(),
   usage: z.object({ tokensIn: z.number(), tokensOut: z.number(), usd: z.number() }).optional(),
 });
 
@@ -149,6 +151,16 @@ export const SeasonLogSchema = z.object({
     personalities: FRecord(z.string()).optional(),
     skin: LogSkinSchema.optional(),
     legacyIn: z.unknown().optional(),
+    /** LLM 실행 정보: 모델, 예산, 휴리스틱 전환 턴, 호출 통계 */
+    llm: z
+      .object({
+        models: z.record(z.string()),
+        budgetUsd: z.number(),
+        warnedAtTurn: z.number().nullable(),
+        switchedToHeuristicAt: z.number().nullable(),
+        stats: z.record(z.unknown()),
+      })
+      .optional(),
   }),
   map: z.object({
     islands: z.array(z.object({ id: z.number(), name: z.string(), x: z.number(), y: z.number(), kind: z.string(), owner: F.nullable() }).passthrough()),

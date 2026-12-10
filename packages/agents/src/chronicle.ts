@@ -93,14 +93,32 @@ function fill(tpl: string, e: GameEvent | null, n: Names, pack: WorldPack, s: Ga
   );
 }
 
-/** mock 사관: 엔진 이벤트에서 가장 극적인 것을 골라 월드팩 문구로 쓴다 */
-export function mockChronicle(s: GameState, events: GameEvent[], pack: WorldPack, rng: Rng): Chronicle {
-  const n: Names = {
+function namesFor(s: GameState, pack: WorldPack): Names {
+  return {
     f: (x) => (x ? factionName(pack, x) : '누군가'),
     short: (x) => (x ? (pack.factions.find((p) => p.archetype === x)?.shortName ?? x) : '누군가'),
     i: (x) => (x !== undefined ? (s.islands[x]?.name ?? '?') : '어느 섬'),
     c: (x) => (x ? (s.characters.find((c) => c.id === x)?.name ?? '?') : '누군가'),
   };
+}
+
+/** LLM 사관에게 줄 사건 요약: 극적인 순으로 (점수, 요지, 월드팩 문구) */
+export function eventDigest(s: GameState, events: GameEvent[], pack: WorldPack, rng: Rng): { score: number; head: string; text: string }[] {
+  const n = namesFor(s, pack);
+  return events
+    .map((e) => ({ e, c: classify(e, s) }))
+    .filter((x): x is { e: GameEvent; c: NonNullable<ReturnType<typeof classify>> } => x.c !== null)
+    .sort((a, b) => b.c.score - a.c.score)
+    .map(({ e, c }) => ({
+      score: c.score,
+      head: josa(c.head(n)),
+      text: fill(rng.pick(pack.eventTexts[c.key] ?? pack.eventTexts[e.type] ?? ['{actor}이(가) 움직였다.']), e, n, pack, s),
+    }));
+}
+
+/** mock 사관: 엔진 이벤트에서 가장 극적인 것을 골라 월드팩 문구로 쓴다 */
+export function mockChronicle(s: GameState, events: GameEvent[], pack: WorldPack, rng: Rng): Chronicle {
+  const n = namesFor(s, pack);
   const ranked = events
     .map((e) => ({ e, c: classify(e, s) }))
     .filter((x): x is { e: GameEvent; c: NonNullable<ReturnType<typeof classify>> } => x.c !== null)

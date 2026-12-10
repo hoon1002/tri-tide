@@ -131,32 +131,49 @@ export function runSeason(opts: RunOptions): RunResult {
     }
   }
   tracker.finish(s.ending);
-  let log: SeasonLog | null = null;
-  if (collect) {
-    const seasonId = opts.seasonId ?? `${pack.id}-s${seed}`;
-    log = {
-      meta: {
-        seasonId,
-        number: 1,
-        packId: pack.id,
-        seed,
-        createdAt: opts.createdAt ?? new Date(0).toISOString(),
-        config: config as unknown as Record<string, unknown>,
-        mode: 'mock',
-        personalities: assigned as Record<FactionId, string>,
-        skin: packSkin(pack),
-      },
-      map: {
-        islands: initial.islands.map((i) => ({ ...i, buildings: i.buildings.slice() })),
-        routes: initial.routes.map((r) => ({ ...r })),
-        capitals: Object.fromEntries(FACTIONS.map((f) => [f, initial.factions[f].capital])) as Record<FactionId, number>,
-      },
-      characters: initial.characters.map((c) => structuredClone(c)),
-      turns,
-      ending: { kind: s.ending.kind, winner: s.ending.winner, scores: s.ending.scores, turn: s.ending.turn },
-    };
-  }
+  const log = collect
+    ? assembleLog({ pack, seed, config, initial, final: s, turns, personalities: assigned, mode: 'mock', seasonId: opts.seasonId, createdAt: opts.createdAt })
+    : null;
   return { log, final: s, tracker, agents: assigned };
+}
+
+export interface AssembleInput {
+  pack: WorldPack;
+  seed: number;
+  config: Config;
+  initial: GameState;
+  final: GameState;
+  turns: TurnRecord[];
+  personalities: Record<FactionId, string>;
+  mode: SeasonLog['meta']['mode'];
+  seasonId?: string;
+  createdAt?: string;
+}
+
+export function assembleLog(a: AssembleInput): SeasonLog {
+  const { pack, initial, final: s } = a;
+  if (!s.ending) throw new Error('season not finished');
+  return {
+    meta: {
+      seasonId: a.seasonId ?? `${pack.id}-s${a.seed}`,
+      number: 1,
+      packId: pack.id,
+      seed: a.seed,
+      createdAt: a.createdAt ?? new Date(0).toISOString(),
+      config: a.config as unknown as Record<string, unknown>,
+      mode: a.mode,
+      personalities: a.personalities,
+      skin: packSkin(pack),
+    },
+    map: {
+      islands: initial.islands.map((i) => ({ ...i, buildings: i.buildings.slice() })),
+      routes: initial.routes.map((r) => ({ ...r })),
+      capitals: Object.fromEntries(FACTIONS.map((f) => [f, initial.factions[f].capital])) as Record<FactionId, number>,
+    },
+    characters: initial.characters.map((c) => structuredClone(c)),
+    turns: a.turns,
+    ending: { kind: s.ending.kind, winner: s.ending.winner, scores: s.ending.scores, turn: s.ending.turn },
+  };
 }
 
 /** 리플레이: 로그의 시드 + 군주 결정만으로 엔진을 다시 돌린다 */

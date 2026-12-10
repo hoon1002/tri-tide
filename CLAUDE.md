@@ -23,6 +23,7 @@
 
 ## 실행
 - `npm run sim -- --pack archipelago-01 --seed 1 --mock --turns 120` → `runs/<seasonId>/log.json` (`--out runs/sample` 로 경로 지정 가능)
+- `npm run sim -- --pack archipelago-01 --seed 1 --llm --max-turns 30 --budget 2` → LLM 실행. `ANTHROPIC_API_KEY`(환경변수 또는 루트 `.env`)가 없으면 실행하지 않는다. `--max-turns`·`--budget` 필수. 모델·가격표는 `config/llm.json`, 모델은 `LORD_MODEL`/`ADVISOR_MODEL`/`CHRONICLER_MODEL`로 덮어쓴다. 사용 통계는 `runs/<id>/llm-stats.json`.
 - `npm run balance -- --pack archipelago-01 --n 1000` → 콘솔 표 + `runs/balance-<timestamp>.json`
 - `npm test`, `npm run typecheck`
 
@@ -58,3 +59,9 @@
 - M2 뷰어: 로그만 읽는다(`meta.skin`에 팩 표기를 담아 로그가 자기완결). 엔진은 타입만 import, 바람 순/역풍 판정은 표시용으로 뷰어에 복제(규칙 재계산 아님). `runs/`를 Vite publicDir로 써서 `index.json`·`<시즌>/log.json`을 정적으로 서빙.
 - 세력 시점의 소문 유령 함대는 그 세력의 `rumors`만 그린다. 신의 시점 "소문 대조" 렌즈는 같은 소문을 실제 병력/허위 여부와 나란히 보여준다.
 - 파일 드롭/열기로 읽은 로그는 경로가 없으므로 `#/play/~file`로 표시해 재요청을 막고, 새로고침 시 샘플로 돌아간다.
+- M3 LLM: 구조화 출력은 역할별 도구 1개(`submit_orders`/`submit_advice`/`write_chronicle`/`write_chapter`) + `tool_choice: auto` + 프롬프트 지시. Sonnet/Haiku 5.5는 강제 tool_choice가 400이라 auto를 쓰고, 도구를 안 부르면 검증 실패와 같이 1회 재시도한다. 행동은 평평한 객체로 받아 `normalizeActions` 후 엔진 zod 스키마로 검증, 해결 단계에서 엔진이 다시 검증(INVALID_ORDER).
+- 프롬프트는 `FactionReport`(안개 적용)로만 만든다. 모사는 군주의 비밀 목표·기억 대신 자기 기억을 받는다. 모사의 hiddenAgenda는 군주 프롬프트에 넣지 않는다. 서신은 `<letter>` 인용문으로만 넣고 꺾쇠를 지운다.
+- 재시도: 429/5xx/연결 오류는 SDK의 지수 백오프(`maxRetries: 3`)에 맡긴다. 401/403/404/400은 시즌을 즉시 멈춘다(FatalLlmError). 그 밖의 실패는 해당 호출만 휴리스틱 폴백(`fallback: true`).
+- 생각(thinking)은 모델 기본값(adaptive)에 `effort: low`로 비용을 누른다. 시스템 프롬프트(규칙 요약+역할+인물)에 `cache_control`.
+- BudgetGuard: 호출마다 가격표로 비용 누적, 80% 경고, 100%면 다음 턴부터 휴리스틱(`meta.mode='mixed'`, `meta.llm.switchedToHeuristicAt`). 한 턴 안의 병렬 호출만큼은 한도를 살짝 넘을 수 있다.
+- LLM 사관은 엔진 이벤트 요약(`eventDigest`)과 군주들의 공개 발언만 받는다. 10턴마다 장 요약을 `TurnRecord.chapter`에 남긴다.
