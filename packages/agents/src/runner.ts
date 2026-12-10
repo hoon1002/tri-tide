@@ -1,0 +1,159 @@
+import type { Config, ConfigOverride, DecisionRecord, FactionId, GameState, Letter, SeasonLog, TurnRecord } from '@tri-tide/engine';
+import { DEFAULT_CONFIG, FACTIONS, GameTracker, Rng, beginTurn, compactState, createGame, hashSeed, mergeConfig, resolveTurn } from '@tri-tide/engine';
+import type { WorldPack } from '@tri-tide/worldpacks';
+import { factionName, skinNames } from '@tri-tide/worldpacks';
+import type { AdvisorOutput, Personality } from './heuristic.js';
+import { PERSONALITIES, heuristicAdvisor, heuristicLord } from './heuristic.js';
+import { randomAgent } from './random.js';
+import { mockChronicle } from './chronicle.js';
+
+export type AgentKind = Personality | 'random';
+
+export interface RunOptions {
+  pack: WorldPack;
+  seed: number;
+  turns?: number;
+  configOverride?: ConfigOverride;
+  /** 세력별 성향. 생략하면 시드로 섞은 aggressive/schemer/turtle 순열 */
+  agents?: Partial<Record<FactionId, AgentKind>>;
+  /** false면 로그 스냅샷을 만들지 않는다(몬테카를로 속도용) */
+  collectLog?: boolean;
+  seasonId?: string;
+  createdAt?: string;
+}
+
+export interface RunResult {
+  log: SeasonLog | null;
+  final: GameState;
+  tracker: GameTracker;
+  agents: Record<FactionId, AgentKind>;
+}
+
+export function assignPersonalities(seed: number): Record<FactionId, Personality> {
+  const p = new Rng(hashSeed(seed, 'personality')).shuffle(PERSONALITIES.slice());
+  return { might: p[0]!, wealth: p[1]!, trust: p[2]! };
+}
+
+export function buildConfig(pack: WorldPack, turns?: number, override?: ConfigOverride): Config {
+  let cfg = mergeConfig(DEFAULT_CONFIG, (pack.balanceKnobs ?? {}) as ConfigOverride);
+  cfg = mergeConfig(cfg, override);
+  if (turns !== undefined) cfg.maxTurns = turns;
+  return cfg;
+}
+
+export function runSeason(opts: RunOptions): RunResult {
+  const { pack, seed } = opts;
+  const config = buildConfig(pack, opts.turns, opts.configOverride);
+  const assigned = { ...assignPersonalities(seed), ...(opts.agents ?? {}) } as Record<FactionId, AgentKind>;
+  const names = Object.fromEntries(FACTIONS.map((f) => [f, factionName(pack, f)])) as Record<FactionId, string>;
+  let s = createGame(seed, config, skinNames(pack));
+  const initial = structuredClone(s);
+  const tracker = new GameTracker(seed);
+  const turns: TurnRecord[] = [];
+  const collect = opts.collectLog !== false;
+  const hardCap = config.maxTurns + config.victory.endgameTurns + 5;
+
+  while (!s.ending) {
+    if (s.turn >= hardCap) throw new Error(`infinite loop guard: turn ${s.turn}`);
+    const st = beginTurn(s);
+    const t = st.state.turn;
+    const raw: Partial<Record<FactionId, { actions: unknown[]; letters: Letter[] }>> = {};
+    const decisions: DecisionRecord[] = [];
+    for (const f of FACTIONS) {
+      const report = st.reports[f];
+      if (!report || !st.state.factions[f].alive) continue;
+      const kind = assigned[f];
+      const rng = new Rng(hashSeed(seed, t, f, 'agent'));
+      if (kind === 'random') {
+        const out = randomAgent(report, rng);
+        raw[f] = { actions: out.decision.actions, letters: out.decision.letters };
+        decisions.push({ agentId: report.lord?.id ?? `${f}-lord`, role: 'lord', faction: f, personality: kind, publicThought: out.thought, actions: out.decision.actions, letters: out.decision.letters });
+        continue;
+      }
+      const ctx = { rng, config, personality: kind, names };
+      // 모사 회의
+      const advice: AdvisorOutput[] = [];
+      for (const adv of st.state.characters.filter((c) => c.alive && c.faction === f && c.role === 'advisor').slice(0, 2)) {
+        const out = heuristicAdvisor(report, { ...ctx, rng: new Rng(hashSeed(seed, t, adv.id, 'advisor')) }, { id: adv.id, name: adv.name, secretGoal: adv.secretGoal, wit: adv.stats.wit });
+        advice.push(out);
+        decisions.push({ agentId: adv.id, role: 'advisor', faction: f, publicThought: out.rationale, hiddenAgenda: out.hiddenAgenda, actions: out.recommendation });
+      }
+      // 군주 결정 (모사의 hiddenAgenda는 전달하지 않는다)
+      const lord = heuristicLord(report, { ...ctx, advice: advice.map(({ hiddenAgenda: _h, ...rest }) => rest) });
+      raw[f] = { actions: lord.decision.actions, letters: lord.decision.letters };
+      decisions.push({
+        agentId: report.lord?.id ?? `${f}-lord`,
+        role: 'lord',
+        faction: f,
+        personality: kind,
+        publicThought: lord.thought,
+        hiddenThought: lord.hiddenThought,
+        actions: lord.decision.actions,
+        letters: lord.decision.letters,
+      });
+    }
+    const res = resolveTurn(st.state, raw);
+    s = res.state;
+    const events = [...st.events, ...res.events];
+    tracker.observe(s, events);
+    if (collect) {
+      const chronicle = mockChronicle(s, events, pack, new Rng(hashSeed(seed, t, 'chronicle')));
+      turns.push({
+        turn: t,
+        year: Math.floor((t - 1) / config.turnsPerYear) + 1,
+        seasonName: pack.calendar.seasonNames[(t - 1) % 4]!,
+        wind: s.wind,
+        state: compactState(s, st),
+        events,
+        decisions,
+        letters: res.letters.map((l) => ({ ...l })),
+        chronicle,
+      });
+    }
+  }
+  tracker.finish(s.ending);
+  let log: SeasonLog | null = null;
+  if (collect) {
+    const seasonId = opts.seasonId ?? `${pack.id}-s${seed}`;
+    log = {
+      meta: {
+        seasonId,
+        number: 1,
+        packId: pack.id,
+        seed,
+        createdAt: opts.createdAt ?? new Date(0).toISOString(),
+        config: config as unknown as Record<string, unknown>,
+        mode: 'mock',
+        personalities: assigned as Record<FactionId, string>,
+      },
+      map: {
+        islands: initial.islands.map((i) => ({ ...i, buildings: i.buildings.slice() })),
+        routes: initial.routes.map((r) => ({ ...r })),
+        capitals: Object.fromEntries(FACTIONS.map((f) => [f, initial.factions[f].capital])) as Record<FactionId, number>,
+      },
+      characters: initial.characters.map((c) => structuredClone(c)),
+      turns,
+      ending: { kind: s.ending.kind, winner: s.ending.winner, scores: s.ending.scores, turn: s.ending.turn },
+    };
+  }
+  return { log, final: s, tracker, agents: assigned };
+}
+
+/** 리플레이: 로그의 시드 + 군주 결정만으로 엔진을 다시 돌린다 */
+export function replayLog(log: SeasonLog, pack: WorldPack): { states: ReturnType<typeof compactState>[]; final: GameState } {
+  const config = log.meta.config as unknown as Config;
+  let s = createGame(log.meta.seed, config, skinNames(pack));
+  const states: ReturnType<typeof compactState>[] = [];
+  for (const tr of log.turns) {
+    const st = beginTurn(s);
+    const raw: Partial<Record<FactionId, unknown>> = {};
+    for (const d of tr.decisions) {
+      if (d.role !== 'lord' || !d.faction) continue;
+      raw[d.faction] = { actions: d.actions, letters: d.letters ?? [] };
+    }
+    const res = resolveTurn(st.state, raw);
+    s = res.state;
+    states.push(compactState(s, st));
+  }
+  return { states, final: s };
+}

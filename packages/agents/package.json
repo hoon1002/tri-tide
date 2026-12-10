@@ -6,6 +6,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
+    "@tri-tide/engine": "*",
+    "@tri-tide/worldpacks": "*",
     "zod": "^3.25.76"
   }
 }
