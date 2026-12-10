@@ -1,7 +1,7 @@
 // 뷰어는 로그만 읽는다. 엔진에서는 타입만 가져온다(값 import 금지).
-import type { FactionId, LogSkin, SeasonLog, TurnRecord } from '@tri-tide/engine';
+import type { FactionId, Legacy, LogSkin, SeasonLog, TurnRecord } from '@tri-tide/engine';
 
-export type { FactionId, LogSkin, SeasonLog, TurnRecord };
+export type { FactionId, Legacy, LogSkin, SeasonLog, TurnRecord };
 export type CState = TurnRecord['state'];
 export type CFleet = CState['fleets'][number];
 export type GEvent = TurnRecord['events'][number];
@@ -150,3 +150,42 @@ export interface SeasonIndexEntry {
   winnerName: string | null;
   highlights: { turn: number; headline: string }[];
 }
+
+// ---- 시즌 사슬 (runs/season-NNN) ----
+
+export interface ChainSeason {
+  number: number;
+  id: string;
+  dir: string;
+  status: 'proposed' | 'rejected' | 'ready' | 'finished';
+  base?: string;
+  packId?: string;
+  packName?: string;
+  tone?: string;
+  mapTheme?: string;
+  continuity?: { mode: 'descendants' | 'legend' | 'parallel'; from: number } | null;
+  seed?: number;
+  mode?: string;
+  ending?: SeasonLog['ending'] & { winnerName?: string };
+  eraName?: string;
+  balance?: { winRate: Record<FactionId, number>; tunes: string[]; pass: boolean };
+  logPath: string | null;
+  visual: Record<string, unknown> | null;
+  intro: string | null;
+  factions: Record<FactionId, { name: string; color: string }> | null;
+  modifiers: { id: string; faction?: FactionId; source?: string }[];
+  legacy: Legacy | null;
+  finale: { headline: string; line: string; chapter?: { title: string; summary: string } } | null;
+  error?: string;
+}
+
+export const MODIFIER_KO: Record<string, string> = {
+  ap_bonus_once_per_10: '10계절마다 한 번 행동력 +1',
+  wind_cooldown_minus_3: '환경력 기도 쿨다운 -3',
+  initial_trust_plus_10: '두 세력의 첫 신뢰 +10',
+  starting_relic_gold_plus_20: '시작 금화 +20',
+  rumor_noise_minus_10: '소문 오차 -10%p',
+  recruit_cost_minus_10: '모집 비용 -10%',
+};
+export const CONTINUITY_KO: Record<string, string> = { descendants: '후손', legend: '전설', parallel: '평행우주' };
+export const TONE_KO: Record<string, string> = { epic: '서사', dark: '암울', humor: '유머', mythic: '신화' };

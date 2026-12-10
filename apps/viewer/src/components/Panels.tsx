@@ -118,9 +118,10 @@ export function PeoplePanel({ log, skin, idx, view }: { log: SeasonLog; skin: Lo
 }
 
 function postLabel(log: SeasonLog, post: string): string {
+  const fleet = (log.meta.skin?.glossary as Record<string, string> | undefined)?.fleet ?? '함대';
   const [k, v] = post.split(':');
   if (k === 'governor') return `총독 · ${log.map.islands[Number(v)]?.name ?? v}`;
-  if (k === 'commander') return `함대 ${v}`;
+  if (k === 'commander') return `${fleet} ${v}`;
   return post;
 }
 
@@ -149,11 +150,11 @@ export function PowersPanel({ log, skin, idx, view }: { log: SeasonLog; skin: Lo
             <div className="counts">
               <div>
                 <b>{x.islands}</b>
-                <span>섬</span>
+                <span>{skin.glossary.island ?? '섬'}</span>
               </div>
               <div>
                 <b>{known ? fleets.length : '?'}</b>
-                <span>함대</span>
+                <span>{skin.glossary.fleet ?? '함대'}</span>
               </div>
               <div>
                 <b>{known ? Math.round(str) : '?'}</b>
@@ -246,7 +247,7 @@ export function DiplomacyPanel({ log, skin, idx, view }: { log: SeasonLog; skin:
               {skin.factions[f].shortName}
             </text>
             <text y={f === 'might' ? -32 : 42} className="node-s">
-              섬 {st.factions[f].islands} · 평판 {st.credit[f]}
+              {skin.glossary.island ?? '섬'} {st.factions[f].islands} · 평판 {st.credit[f]}
             </text>
           </g>
         ))}

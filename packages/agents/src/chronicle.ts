@@ -12,10 +12,10 @@ function classify(e: GameEvent, s: GameState): { key: string; score: number; hea
     case 'ELIMINATED':
       return { key: 'ELIMINATED', score: 10, head: (n) => `${n.f(e.target)} 멸망` };
     case 'BACKFIRE':
-      return { key: 'BACKFIRE', score: 9, head: (n) => `${n.i(e.island)} 앞 역풍 폭발` };
+      return { key: 'BACKFIRE', score: 9, head: (n) => `${n.i(e.island)} 앞 ${n.fire} 역류` };
     case 'CAPTURE':
       return d.capital
-        ? { key: 'CAPITAL_FALL', score: 9, head: (n) => `수도 ${n.i(e.island)} 함락` }
+        ? { key: 'CAPITAL_FALL', score: 9, head: (n) => `${n.cap} ${n.i(e.island)} 함락` }
         : { key: e.target ? 'CAPTURE' : 'CAPTURE_NEUTRAL', score: e.target ? 5 : 4, head: (n) => `${n.i(e.island)}에 ${n.short(e.actor)} 깃발` };
     case 'LORD_DIED':
       return { key: 'LORD_DIED', score: 9, head: (n) => `${n.c(e.character)} 서거` };
@@ -77,6 +77,10 @@ interface Names {
   short: (x?: FactionId) => string;
   i: (x?: number) => string;
   c: (x?: string) => string;
+  /** 이 세계의 '수도' 이름 (예: 왕좌, 성채도시, 본진 건물) */
+  cap: string;
+  /** 이 세계의 '화공' 이름 */
+  fire: string;
 }
 
 function fill(tpl: string, e: GameEvent | null, n: Names, pack: WorldPack, s: GameState): string {
@@ -97,9 +101,17 @@ function namesFor(s: GameState, pack: WorldPack): Names {
   return {
     f: (x) => (x ? factionName(pack, x) : '누군가'),
     short: (x) => (x ? (pack.factions.find((p) => p.archetype === x)?.shortName ?? x) : '누군가'),
-    i: (x) => (x !== undefined ? (s.islands[x]?.name ?? '?') : '어느 섬'),
+    i: (x) => (x !== undefined ? (s.islands[x]?.name ?? '?') : `어느 ${pack.glossary?.island ?? '섬'}`),
     c: (x) => (x ? (s.characters.find((c) => c.id === x)?.name ?? '?') : '누군가'),
+    cap: pack.terrain.islandKindLabels?.capital ?? '수도',
+    fire: pack.glossary?.FIRE_ATTACK ?? '화공',
   };
+}
+
+/** 헤드라인: 월드팩 headlines에 템플릿이 있으면 그것을 쓴다 */
+function headOf(c: { key: string; head: (n: Names) => string }, e: GameEvent, n: Names, pack: WorldPack, s: GameState): string {
+  const tpl = pack.headlines?.[c.key];
+  return tpl ? fill(tpl, e, n, pack, s) : josa(c.head(n));
 }
 
 /** LLM 사관에게 줄 사건 요약: 극적인 순으로 (점수, 요지, 월드팩 문구) */
@@ -111,7 +123,7 @@ export function eventDigest(s: GameState, events: GameEvent[], pack: WorldPack, 
     .sort((a, b) => b.c.score - a.c.score)
     .map(({ e, c }) => ({
       score: c.score,
-      head: josa(c.head(n)),
+      head: headOf(c, e, n, pack, s),
       text: fill(rng.pick(pack.eventTexts[c.key] ?? pack.eventTexts[e.type] ?? ['{actor}이(가) 움직였다.']), e, n, pack, s),
     }));
 }
@@ -136,7 +148,7 @@ export function mockChronicle(s: GameState, events: GameEvent[], pack: WorldPack
     if (t2) line += ' ' + fill(t2, second.e, n, pack, s);
   }
   const bonus = ranked.filter((x) => x.c.score >= 5).length >= 3 ? 1 : 0;
-  const headline = josa(top.c.head(n)).slice(0, 30);
+  const headline = headOf(top.c, top.e, n, pack, s).slice(0, 30);
   const tags = [...new Set(ranked.slice(0, 4).map((x) => x.c.key.toLowerCase()))];
   return { headline, line, highlight: Math.min(10, top.c.score + bonus), tags };
 }

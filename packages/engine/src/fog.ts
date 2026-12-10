@@ -2,6 +2,7 @@ import type { Rng } from './rng.js';
 import type { FactionId, GameState, IslandKind, BuildingKind, LetterRecord, Rumor, RumorTruth, SecretGoal, Stats, TreatyKind, Role, MemoryItem } from './state.js';
 import { FACTIONS, allied, islandsOf, lordOf, neighbors } from './state.js';
 import { computeIncome } from './economy.js';
+import { apFor, hasMod } from './modifiers.js';
 
 export interface IslandView {
   id: number;
@@ -136,6 +137,8 @@ export function buildReport(s: GameState, rng: Rng, f: FactionId): { report: Fac
   const seenFleets: FleetView[] = [];
   const truth: RumorTruth[] = [];
   const recvTrust = f === 'trust';
+  /** rumor_noise_minus_10: 이 세력이 받는 소문 오차 -10%p (최소 5%) */
+  const sharpen = (n: number) => (hasMod(cfg, 'rumor_noise_minus_10', f) ? Math.max(0.05, n - 0.1) : n);
   let rid = 0;
   for (const fl of s.fleets) {
     if (fl.owner === f) continue;
@@ -148,7 +151,7 @@ export function buildReport(s: GameState, rng: Rng, f: FactionId): { report: Fac
       continue;
     }
     // 소문
-    let noise = recvTrust ? cfg.fog.trustNoise : cfg.fog.strengthNoise;
+    let noise = sharpen(recvTrust ? cfg.fog.trustNoise : cfg.fog.strengthNoise);
     if (fl.owner === 'trust' && !recvTrust) noise *= 1.5; // 안개 장막
     const r: Rumor = {
       id: `r${s.turn}-${f}-${rid++}`,
@@ -177,7 +180,7 @@ export function buildReport(s: GameState, rng: Rng, f: FactionId): { report: Fac
         where: isl.id,
         owner,
         claimedStrength: Math.round(rng.range(15, 55)),
-        confidence: Math.round((1 - (recvTrust ? cfg.fog.trustNoise : cfg.fog.strengthNoise * (veil ? 1.5 : 1))) * 100) / 100,
+        confidence: Math.round((1 - sharpen(recvTrust ? cfg.fog.trustNoise : cfg.fog.strengthNoise * (veil ? 1.5 : 1))) * 100) / 100,
       };
       truth.push({ ...r, real: false, actual: null });
     }
@@ -191,7 +194,7 @@ export function buildReport(s: GameState, rng: Rng, f: FactionId): { report: Fac
   // 관측 밖 섬의 주둔군 소문
   for (const isl of hidden) {
     if (isl.owner === null && !rng.chance(0.5)) continue;
-    let noise = recvTrust ? cfg.fog.trustNoise : cfg.fog.strengthNoise;
+    let noise = sharpen(recvTrust ? cfg.fog.trustNoise : cfg.fog.strengthNoise);
     if (isl.owner === 'trust' && !recvTrust) noise *= 1.5;
     const r: Rumor = { id: `r${s.turn}-${f}-${rid++}`, what: 'garrison', where: isl.id, owner: isl.owner, claimedStrength: noisy(rng, isl.garrison, noise), confidence: Math.round((1 - noise) * 100) / 100 };
     truth.push({ ...r, real: true, actual: Math.round(isl.garrison) });
@@ -207,7 +210,7 @@ export function buildReport(s: GameState, rng: Rng, f: FactionId): { report: Fac
     faction: f,
     turn: s.turn,
     wind: s.wind,
-    ap: cfg.ap,
+    ap: apFor(cfg, f, s.turn),
     resources: { gold: Math.round(fs.gold), supplies: Math.round(fs.supplies), influence: Math.round(fs.influence), morale: Math.round(fs.morale * 100) / 100 },
     economy: ((inc) => ({
       goldIn: r1(inc.gold),

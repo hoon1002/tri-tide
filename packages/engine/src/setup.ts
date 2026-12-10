@@ -105,6 +105,15 @@ export function createGame(seed: number, config: Config, names: SkinNames): Game
     inbox: [],
     freeNamePool: freePool,
   };
+  // 유산 modifier: 시작 금화, 두 세력의 첫 신뢰
+  for (const m of config.modifiers ?? []) {
+    if (m.id === 'starting_relic_gold_plus_20' && m.faction) state.factions[m.faction].gold += 20;
+    if (m.id === 'initial_trust_plus_10' && m.pair) {
+      const [a, b] = m.pair;
+      state.trust[a][b] += 10;
+      state.trust[b][a] += 10;
+    }
+  }
   state.rng = rng.state;
   return state;
 }

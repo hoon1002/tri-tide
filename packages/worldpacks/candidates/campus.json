@@ -1,0 +1,358 @@
+{
+ "candidate": {
+  "concept": "전설이 교양 시험 범위가 된 대학에서 학생회 예산을 건 한 학기 전쟁",
+  "mapping": {
+   "might": "근육 동맹: 운동부",
+   "wealth": "매점 카르텔: 상경 동아리",
+   "trust": "도서관 비밀결사: 밤샘파"
+  },
+  "environment": "단톡방 분위기",
+  "tone": "humor",
+  "mapTheme": "campus",
+  "defaultContinuity": "legend"
+ },
+ "pack": {
+  "id": "campus",
+  "name": "한빛대학 학생회 대전",
+  "tone": "humor",
+  "intro": "전설은 이제 교양 수업 시험 범위가 되었다. 한빛대학에서는 근육 동맹, 매점 카르텔, 도서관 비밀결사가 학생회 예산과 동아리방을 두고 한 학기를 건 전쟁을 벌인다. 단톡방 분위기가 바뀔 때마다 판이 뒤집힌다.",
+  "calendar": {
+   "seasonNames": [
+    "개강",
+    "중간고사",
+    "축제",
+    "기말고사"
+   ]
+  },
+  "environment": {
+   "name": "단톡방 분위기",
+   "directionLabels": [
+    "도서관발 분위기",
+    "기숙사발 분위기",
+    "공대발 분위기",
+    "학생회관발 분위기",
+    "운동장발 분위기",
+    "정문발 분위기"
+   ],
+   "favorableText": "분위기를 탔다. 지금이면 다 먹힌다.",
+   "adverseText": "분위기가 싸하다. 뭘 해도 안 먹힌다."
+  },
+  "factions": [
+   {
+    "archetype": "might",
+    "name": "근육 동맹",
+    "shortName": "근육",
+    "motto": "단백질은 배신하지 않는다",
+    "emblem": "dumbbell",
+    "description": "운동부 연합. 몸싸움(?)에 가장 강하지만 학식을 엄청나게 먹는다."
+   },
+   {
+    "archetype": "wealth",
+    "name": "매점 카르텔",
+    "shortName": "매점",
+    "motto": "쿠폰은 국경을 넘는다",
+    "emblem": "coupon",
+    "description": "매점과 중고 장터를 쥔 상경계 동아리. 돈으로 대리 출석을 산다. 근육 앞에서는 약하다."
+   },
+   {
+    "archetype": "trust",
+    "name": "도서관 비밀결사",
+    "shortName": "도서관",
+    "motto": "정보는 열람실에서 나온다",
+    "emblem": "book",
+    "description": "족보와 소문을 쥔 밤샘파. 단톡방 여론을 조작해 분위기를 바꾼다."
+   }
+  ],
+  "terrain": {
+   "islandKindLabels": {
+    "capital": "본진 건물",
+    "port": "셔틀정류장",
+    "fortress": "시험장",
+    "farmland": "학생식당",
+    "shrine": "열람실",
+    "market": "매점",
+    "reef": "공사장"
+   },
+   "namePool": [
+    "중앙도서관",
+    "학생회관",
+    "공학관",
+    "인문관",
+    "체육관",
+    "대운동장",
+    "제1기숙사",
+    "제2기숙사",
+    "학생식당",
+    "매점골목",
+    "정문광장",
+    "후문분식거리",
+    "동아리방",
+    "음악관",
+    "미술관",
+    "본관",
+    "대강당",
+    "잔디광장",
+    "연못정원",
+    "천문대"
+   ],
+   "routeLabel": "지름길"
+  },
+  "characters": {
+   "namePools": {
+    "might": [
+     "도담",
+     "한결",
+     "우람",
+     "굳센",
+     "다부",
+     "힘찬",
+     "튼실",
+     "장대",
+     "억센",
+     "바투"
+    ],
+    "wealth": [
+     "알뜰",
+     "이윤",
+     "다살",
+     "셈봄",
+     "보람",
+     "넉넉",
+     "차익",
+     "쿠폰",
+     "적립",
+     "할인"
+    ],
+    "trust": [
+     "고요",
+     "새벽",
+     "밤샘",
+     "책갈",
+     "각주",
+     "서가",
+     "침묵",
+     "필기",
+     "열람",
+     "연필"
+    ],
+    "free": [
+     "복학",
+     "휴학",
+     "편입",
+     "청강",
+     "조교",
+     "만학"
+    ]
+   },
+   "titles": {
+    "lord": [
+     "회장",
+     "총무",
+     "관장"
+    ],
+    "advisor": [
+     "참모",
+     "회계",
+     "족보지기"
+    ],
+    "general": [
+     "주장",
+     "영업부장",
+     "정보원"
+    ],
+    "free": [
+     "복학생",
+     "휴학생",
+     "청강생"
+    ]
+   }
+  },
+  "eventTexts": {
+   "QUIET": [
+    "{season} 주간, 캠퍼스는 평화로웠다. 다들 과제에 묻혀 있었다.",
+    "단톡방에는 'ㅇㅇ'만 올라왔다."
+   ],
+   "BATTLE": [
+    "{actor} 패거리가 {island}로 우르르 몰려갔다.",
+    "{island}에서 {actor}와(과) {target}의 자리 맡기 전쟁이 벌어졌다."
+   ],
+   "CAPTURE": [
+    "{island}의 게시판이 {actor}의 포스터로 도배되었다.",
+    "{target}은(는) {island}을(를) 잃었다. 이제 그 건물 콘센트는 {actor}의 것이다."
+   ],
+   "CAPTURE_NEUTRAL": [
+    "{actor}이(가) 아무도 안 쓰던 {island}에 동아리 현판을 걸었다."
+   ],
+   "CAPITAL_FALL": [
+    "{target}의 본진 {island}이(가) 함락되었다. 동아리방 열쇠가 넘어갔다.",
+    "{actor}이(가) {island}을(를) 점거했다. {target}의 단톡방이 조용해졌다."
+   ],
+   "REPELLED": [
+    "{island}을(를) 지키던 학생들이 {actor}을(를) 돌려보냈다.",
+    "{actor}은(는) {island} 앞에서 출입증이 없어 돌아섰다."
+   ],
+   "SEA_BATTLE": [
+    "지름길 한가운데서 {actor}와(과) {target}이(가) 어색하게 마주쳤다."
+   ],
+   "FIRE_ATTACK": [
+    "분위기를 탄 폭로 자료가 {island}을(를) 뒤흔들었다.",
+    "{actor}의 단톡방 폭로, {island}이(가) 발칵 뒤집혔다."
+   ],
+   "BACKFIRE": [
+    "분위기가 돌아섰다. {actor}의 폭로가 제 패거리 얘기로 번졌다.",
+    "여론이 뒤집혔다. {island} 앞에서 {actor}의 폭로가 역풍을 맞았다."
+   ],
+   "PRAY_WIND": [
+    "도서관 비밀결사가 밤새 익명 게시판을 관리했고, 아침에 분위기가 {direction}(으)로 바뀌었다."
+   ],
+   "PRAY_FAIL": [
+    "여론 조작은 읽씹당했다."
+   ],
+   "BETRAYAL": [
+    "{character}이(가) {target} 단톡방을 나가고 {actor}에 들어갔다.",
+    "{character}의 프로필 사진이 {actor}의 로고로 바뀌었다."
+   ],
+   "ISLAND_FLIP": [
+    "건물 관리 대표 {character}이(가) {island} 열쇠를 {actor}에게 넘겼다."
+   ],
+   "TREATY_FORMED": [
+    "{actor}와(과) {target}이(가) 치킨을 나눠 먹으며 협정을 맺었다.",
+    "{actor}와(과) {target} 사이에 공동 과제 협약서가 오갔다."
+   ],
+   "TREATY_BROKEN": [
+    "{actor}이(가) {target}와(과)의 협약서를 파쇄기에 넣었다."
+   ],
+   "TREATY_VIOLATED": [
+    "{actor}이(가) 협약 상대 {target}의 자리를 맡아 버렸다.",
+    "협약은 종이였고, 배신은 가방 하나였다. {actor}이(가) {target}을(를) 쳤다."
+   ],
+   "ESPIONAGE": [
+    "{actor}의 정보원이 {target}의 단톡방을 몰래 캡처했다.",
+    "누군가 {target}에 대한 이상한 소문을 익명 게시판에 올렸다."
+   ],
+   "ASSASSINATION": [
+    "{character}이(가) 기말 과제 폭탄을 맞고 휴학했다. 배후에 {actor}이(가) 있다는 소문이 돈다."
+   ],
+   "LORD_DIED": [
+    "{target}의 {character} 회장이 조기 졸업으로 캠퍼스를 떠났다."
+   ],
+   "SUCCESSION": [
+    "{target}의 새 회장으로 {character}이(가) 당선되었다. 득표율은 묻지 말자."
+   ],
+   "ELIMINATED": [
+    "{target}은(는) 동아리 등록이 취소되었다."
+   ],
+   "REVOLT": [
+    "{island}의 학생들이 들고일어나 {target}의 현수막을 떼어 냈다."
+   ],
+   "STARVATION": [
+    "{target}의 학식 쿠폰이 바닥났다. 다들 배가 고프다."
+   ],
+   "PLUNDER": [
+    "{actor}이(가) {island}의 회비 통을 털어 {value}원어치 간식을 챙겼다."
+   ],
+   "INVALID_ORDER": [
+    "{actor}의 공지가 단톡방에서 묻혔다."
+   ],
+   "WIND_SHIFT": [
+    "단톡방 분위기가 {direction}(으)로 바뀌었다."
+   ],
+   "LETTER_INTERCEPTED": [
+    "{actor}이(가) 남의 단톡방 캡처를 손에 넣었다."
+   ],
+   "TALENT_RECRUITED": [
+    "{character}이(가) {actor}에 가입했다. 회비는 첫 달 면제."
+   ],
+   "STORM": [
+    "갑작스러운 휴강 사태! 두 계절 동안 지름길이 공사로 막힌다."
+   ],
+   "PLAGUE": [
+    "{island}에 독감이 돈다. 마스크가 품절이다."
+   ],
+   "FAMINE": [
+    "{target}의 학식 메뉴가 3주 연속 같은 반찬이다."
+   ],
+   "TALENT_APPEARS": [
+    "복학생 {character}이(가) 캠퍼스에 나타났다. 전설의 족보를 가졌다는 소문이다."
+   ],
+   "RELIC_FOUND": [
+    "{target}이(가) 사물함 구석에서 10년 전 족보를 발견했다."
+   ],
+   "WINDFALL": [
+    "{target}에 동문 선배의 후원금이 들어왔다."
+   ],
+   "SCHISM": [
+    "{island} 열람실에서 '자리 맡기 허용' 문제로 의견이 갈렸다."
+   ],
+   "OMEN": [
+    "총장실 앞 분수가 멈췄다. 사람들은 시험이 어려울 징조라 했다.",
+    "학교 고양이가 도서관 앞에서 낮잠을 잤다. 길조인지 아무도 모른다."
+   ],
+   "TRADE_BOOM": [
+    "축제 특수! 매점마다 줄이 길다."
+   ],
+   "ENDING": [
+    "한 학기가 끝났다. 성적표가 나온다."
+   ]
+  },
+  "headlines": {
+   "BACKFIRE": "{island} 폭로 역풍",
+   "FIRE_ATTACK": "{island} 단톡방 폭로",
+   "PRAY_WIND": "여론이 뒤집히다",
+   "PRAY_FAIL": "읽씹당한 여론 조작",
+   "SEA_BATTLE": "지름길의 어색한 조우",
+   "WIND_SHIFT": "분위기가 바뀌다",
+   "STORM": "휴강 사태"
+  },
+  "glossary": {
+   "might": "체력",
+   "wit": "학점",
+   "charm": "인싸력",
+   "ambition": "야망",
+   "integrity": "의리",
+   "gold": "회비",
+   "supplies": "학식",
+   "influence": "인맥",
+   "fleet": "패거리",
+   "fireship": "폭로 자료",
+   "PRAY_WIND": "여론 조작",
+   "island": "건물",
+   "FIRE_ATTACK": "단톡방 폭로"
+  },
+  "narratorStyle": "학보사 기자. 진지한 척하는 뉴스 문체로 쓰되 한 줄에 하나씩 웃긴 디테일을 넣는다. 과장된 비유는 쓰되 사건은 정확히. 한 문장은 40자 안팎.",
+  "palette": {
+   "sea": "#1F4436",
+   "land": "#F3ECD9",
+   "factions": {
+    "might": "#E4572E",
+    "wealth": "#F3A712",
+    "trust": "#5B6FD6"
+   }
+  },
+  "visual": {
+   "theme": "campus",
+   "fleetGlyph": "bus",
+   "display": "round",
+   "colors": {
+    "night": "#0F1E18",
+    "panel": "#162C23",
+    "seaGlow": "#2E5A47",
+    "seaDeep": "#0B1712",
+    "wave": "#DFE9E2",
+    "shoal": "#9FD3B5",
+    "accent": "#F2C94C",
+    "accentHi": "#FFE08A",
+    "favor": "#FF8FA3",
+    "text": "#EEF4EF"
+   }
+  },
+  "balanceKnobs": {
+   "events": {
+    "drawChance": 0.65
+   }
+  },
+  "continuity": {
+   "mode": "legend"
+  }
+ }
+}

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CFleet, CState, FactionId, GEvent, LogSkin, SeasonLog, View } from '../lib/data';
 import { FACTIONS, alliesOf, islandPath, islandRadius, routeWind, visibleFleets, visibleSet } from '../lib/data';
-import { FlameGlyph, KindGlyph, ShipGlyph } from './Icons';
+import { FlameGlyph, FleetGlyph, KindGlyph } from './Icons';
+import { themeOf } from '../lib/theme';
+import { ThemePatterns } from './ThemePatterns';
 
 const W = 1000;
 const H = 700;
@@ -158,21 +160,21 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
   const garrisonRumor = (id: number) => (view === 'god' ? undefined : st.rumors[view].find((r) => r.what === 'garrison' && r.where === id));
 
   const windDeg = turn.wind * 60;
+  const T = themeOf(skin);
+  const C = T.colors;
   const svgRef = useRef<SVGSVGElement>(null);
   const VB = useFitViewBox(svgRef);
   const prevOwner = (id: number) => (prev ? prev.islands[id]!.owner : st.islands[id]!.owner);
 
   return (
-    <svg ref={svgRef} className="map" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" onClick={() => onSelectIsland(null)}>
+    <svg ref={svgRef} className={`map theme-${T.theme}`} viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" onClick={() => onSelectIsland(null)}>
       <defs>
         <radialGradient id="sea" cx="50%" cy="45%" r="75%">
-          <stop offset="0%" stopColor="#173250" />
+          <stop offset="0%" stopColor={C.seaGlow} />
           <stop offset="55%" stopColor={skin.sea} />
-          <stop offset="100%" stopColor="#060d17" />
+          <stop offset="100%" stopColor={C.seaDeep} />
         </radialGradient>
-        <pattern id="waves" width="60" height="26" patternUnits="userSpaceOnUse">
-          <path d="M0,13 q7.5,-6 15,0 t15,0 t15,0 t15,0" fill="none" stroke="#9fc3e0" strokeOpacity="0.05" strokeWidth="1" />
-        </pattern>
+        <ThemePatterns theme={T} />
         <filter id="paper" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="noise" />
           <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 0" result="grain" />
@@ -193,7 +195,7 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
         </filter>
         <filter id="halo">
           <feMorphology operator="dilate" radius="2" in="SourceAlpha" result="d" />
-          <feFlood floodColor="#0b1624" floodOpacity="0.85" />
+          <feFlood floodColor={C.seaDeep} floodOpacity="0.85" />
           <feComposite in2="d" operator="in" result="h" />
           <feMerge>
             <feMergeNode in="h" />
@@ -205,8 +207,8 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           <feGaussianBlur stdDeviation="5" />
         </filter>
         <radialGradient id="shoal">
-          <stop offset="55%" stopColor="#5fb3b0" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#5fb3b0" stopOpacity="0" />
+          <stop offset="55%" stopColor={C.shoal} stopOpacity="0.32" />
+          <stop offset="100%" stopColor={C.shoal} stopOpacity="0" />
         </radialGradient>
         <radialGradient id="relief" cx="34%" cy="28%" r="80%">
           <stop offset="0%" stopColor="#fff8e6" stopOpacity="0.42" />
@@ -215,15 +217,11 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           <stop offset="100%" stopColor="#1c1208" stopOpacity="0.38" />
         </radialGradient>
         <radialGradient id="sun" cx="22%" cy="12%" r="70%">
-          <stop offset="0%" stopColor="#bfe3ff" stopOpacity="0.10" />
-          <stop offset="100%" stopColor="#bfe3ff" stopOpacity="0" />
+          <stop offset="0%" stopColor={C.wave} stopOpacity="0.10" />
+          <stop offset="100%" stopColor={C.wave} stopOpacity="0" />
         </radialGradient>
-        <pattern id="swell" width="120" height="44" patternUnits="userSpaceOnUse">
-          <path d="M0,22 q15,-10 30,0 t30,0 t30,0 t30,0" fill="none" stroke="#a9d2ef" strokeOpacity="0.06" strokeWidth="1.6" />
-          <path d="M-60,44 q15,-10 30,0 t30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="#a9d2ef" strokeOpacity="0.035" strokeWidth="1.2" />
-        </pattern>
         <marker id="chev" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M1,1 L7,5 L1,9" fill="none" stroke="#86d8c9" strokeWidth="1.8" />
+          <path d="M1,1 L7,5 L1,9" fill="none" stroke={C.favor} strokeWidth="1.8" />
         </marker>
       </defs>
 
@@ -376,7 +374,7 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           const lensMode = view === 'god';
           return (
             <g key={r.id} transform={`translate(${x},${y})`} className={`ghost ${lensMode && !r.real ? 'false' : ''}`}>
-              <ShipGlyph color={col} ghost scale={0.95} />
+              <FleetGlyph kind={T.fleetGlyph} color={col} ghost scale={0.95} />
               <text y={20} className="ghost-label">
                 {lensMode ? (r.real ? `소문 ${r.claimedStrength} · 실제 ${r.actual}` : `소문 ${r.claimedStrength} · 거짓`) : `≈${r.claimedStrength}?`}
               </text>
@@ -392,7 +390,7 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           if (!o) return null;
           return (
             <g key={`v-${f.id}`} transform={`translate(${o.x},${o.y})`} opacity={1 - e} className="fleet">
-              <ShipGlyph color={factionColor(f.owner)} scale={0.9 + Math.min(0.6, f.strength / 120)} flip={o.dir < 0} />
+              <FleetGlyph kind={T.fleetGlyph} color={factionColor(f.owner)} scale={0.9 + Math.min(0.6, f.strength / 120)} flip={o.dir < 0} />
             </g>
           );
         })}
@@ -403,7 +401,7 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           return (
             <g key={f.id} transform={`translate(${pos.x},${pos.y})`} className={`fleet ${f.transit ? 'sailing' : ''}`} opacity={fresh ? e : 1}>
               <ellipse className="ship-shadow" cx={4} cy={10} rx={13} ry={3.4} />
-              <ShipGlyph color={factionColor(f.owner)} scale={0.9 + Math.min(0.6, f.strength / 120)} flip={pos.dir < 0} />
+              <FleetGlyph kind={T.fleetGlyph} color={factionColor(f.owner)} scale={0.9 + Math.min(0.6, f.strength / 120)} flip={pos.dir < 0} />
               {f.fireships > 0 && (
                 <g transform="translate(12,-12)">
                   <FlameGlyph size={1.1} />
@@ -451,7 +449,7 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
       <g className="cartouche" transform="translate(-132,560)">
         <rect width={118} height={124} rx={3} />
         <rect x={4} y={4} width={110} height={116} rx={2} className="inner" />
-        <text x={59} y={34} className="c-title">
+        <text x={59} y={34} className="c-title" {...(skin.packName.length > 7 ? { textLength: 104, lengthAdjust: 'spacingAndGlyphs' } : {})}>
           {skin.packName}
         </text>
         <line x1={24} x2={94} y1={46} y2={46} className="c-rule" />
@@ -516,7 +514,7 @@ function EventFx({ ev, log, prev, skin, visible }: { ev: GEvent; log: SeasonLog;
           <circle r={40} fill="#ff4b2a" filter="url(#glow)" />
           <g transform="translate(-8,-14)"><FlameGlyph size={2.8} /></g>
           <text y={-44} className="fx-text">
-            역풍 폭발
+            {skin.glossary.FIRE_ATTACK ?? '화공'} 역류
           </text>
         </g>
       );

@@ -13,6 +13,9 @@
   "scripts": {
     "sim": "tsx apps/sim/src/sim.ts",
     "balance": "tsx apps/sim/src/balance.ts",
+    "season:start": "tsx apps/sim/src/season.ts start",
+    "season:next": "tsx apps/sim/src/season.ts next",
+    "export:obsidian": "tsx apps/sim/src/export-obsidian.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/viewer/tsconfig.json --noEmit",

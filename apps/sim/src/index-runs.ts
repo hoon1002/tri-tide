@@ -40,5 +40,38 @@ function walk(dir: string, depth: number) {
   }
 }
 walk(runs, 0);
-writeFileSync(join(runs, 'index.json'), JSON.stringify({ seasons: entries }, null, 2));
-console.log(`runs/index.json: ${entries.length} logs`);
+
+// 시즌 사슬: runs/season-NNN/ (season.json + legacy.json + pack.json) → 아카이브·유산 도감·계보도·전환 화면
+const chain: unknown[] = [];
+for (const name of existsSync(runs) ? readdirSync(runs).filter((d) => /^season-\d{3}$/.test(d)).sort() : []) {
+  const dir = join(runs, name);
+  const read = (f: string) => (existsSync(join(dir, f)) ? JSON.parse(readFileSync(join(dir, f), 'utf8')) : null);
+  try {
+    const rec = read('season.json');
+    if (!rec) continue;
+    const pack = read('pack.json');
+    const legacy = read('legacy.json');
+    let finale: { headline: string; line: string; chapter?: { title: string; summary: string } } | null = null;
+    if (existsSync(join(dir, 'log.json'))) {
+      const log = JSON.parse(readFileSync(join(dir, 'log.json'), 'utf8')) as SeasonLog;
+      const last = log.turns[log.turns.length - 1]!;
+      const ch = [...log.turns].reverse().find((t) => t.chapter)?.chapter;
+      finale = { headline: last.chronicle.headline, line: last.chronicle.line, ...(ch ? { chapter: { title: ch.title, summary: ch.summary } } : {}) };
+    }
+    chain.push({
+      ...rec,
+      dir: name,
+      logPath: existsSync(join(dir, 'log.json')) ? `${name}/log.json` : null,
+      visual: pack?.visual ?? null,
+      intro: pack?.intro ?? null,
+      factions: pack ? Object.fromEntries(pack.factions.map((f: { archetype: string; name: string }) => [f.archetype, { name: f.name, color: pack.palette.factions[f.archetype] }])) : null,
+      modifiers: pack?.modifiers ?? [],
+      legacy,
+      finale,
+    });
+  } catch (e) {
+    console.warn('skip', dir, (e as Error).message);
+  }
+}
+writeFileSync(join(runs, 'index.json'), JSON.stringify({ seasons: entries, chain }, null, 2));
+console.log(`runs/index.json: ${entries.length} logs, ${chain.length} seasons in chain`);

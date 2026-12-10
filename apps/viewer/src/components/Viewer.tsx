@@ -4,6 +4,8 @@ import { ENDING_KO, FACTIONS, skinOf } from '../lib/data';
 import { MapView } from './MapView';
 import { Timeline } from './Timeline';
 import { ChroniclePanel, DiplomacyPanel, PeoplePanel, PowersPanel } from './Panels';
+import { download, renderHighlightCard } from '../lib/cardPng';
+import { themeOf } from '../lib/theme';
 
 type Tab = 'chronicle' | 'people' | 'powers' | 'diplomacy';
 const TABS: [Tab, string][] = [
@@ -68,6 +70,31 @@ export function Viewer({ log }: { log: SeasonLog }) {
 
   const turn = log.turns[idx]!;
   const atEnd = idx === n - 1;
+  const [cardBusy, setCardBusy] = useState(false);
+  const exportCard = useCallback(async () => {
+    const svg = document.querySelector<SVGSVGElement>('.map-wrap svg.map');
+    if (!svg) return;
+    setCardBusy(true);
+    try {
+      const t = log.turns[idxRef.current]!;
+      const blob = await renderHighlightCard(
+        svg,
+        {
+          kicker: `${skin.packName} · ${t.year}년 ${t.seasonName} · T${t.turn}${t.chronicle.highlight >= 7 ? ` · ★${t.chronicle.highlight}` : ''}`,
+          headline: t.chronicle.headline,
+          line: t.chronicle.line,
+          world: `시즌 ${log.meta.number} ${skin.packName}`,
+          factions: FACTIONS.map((f) => ({ name: skin.factions[f].name, color: skin.factions[f].color, score: t.state.factions[f].islands })),
+        },
+        themeOf(skin),
+      );
+      download(blob, `tri-tide-s${log.meta.number}-T${t.turn}.png`);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setCardBusy(false);
+    }
+  }, [log, skin]);
   const lensFaction = view === 'god' ? lens : null;
   const isl = island !== null ? log.map.islands[island] : null;
 
@@ -92,6 +119,9 @@ export function Viewer({ log }: { log: SeasonLog }) {
               </button>
             ))}
           </div>
+          <button className="card-btn" onClick={exportCard} disabled={cardBusy} title="지금 장면을 공유용 PNG 카드로 저장">
+            {cardBusy ? '만드는 중…' : '명장면 카드 PNG'}
+          </button>
           <div className="views tilt-toggle" aria-label="지도 표현">
             <button className={tilt ? '' : 'on'} onClick={() => setTilt(false)} title="평면 해도 (T)">
               평면
@@ -111,7 +141,7 @@ export function Viewer({ log }: { log: SeasonLog }) {
             </div>
           ) : (
             <div className="lens fogged-note">
-              <span>안개 속 · 흐린 섬은 관측 밖, 점선 배는 소문</span>
+              <span>안개 속 · 관측 밖은 흐리게, 소문은 점선으로</span>
             </div>
           )}
         </div>
@@ -196,7 +226,7 @@ function EndingCard({ log }: { log: SeasonLog }) {
     <div className="ending-card">
       <div className="ec-kicker">시대의 끝 · T{e.turn}</div>
       <div className="ec-kind">{ENDING_KO[e.kind] ?? e.kind}</div>
-      <div className="ec-winner">{e.winner ? `${skin.factions[e.winner].name}의 바다` : '누구의 바다도 아니었다'}</div>
+      <div className="ec-winner">{e.winner ? `${skin.factions[e.winner].name}의 시대` : '누구의 시대도 아니었다'}</div>
       <ul>
         {sorted.map((f) => (
           <li key={f} style={{ ['--fc' as string]: skin.factions[f].color }}>

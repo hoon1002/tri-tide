@@ -319,7 +319,9 @@
     "influence": "영향력",
     "fleet": "함대",
     "fireship": "불배",
-    "PRAY_WIND": "바람 기도"
+    "PRAY_WIND": "바람 기도",
+    "island": "섬",
+    "FIRE_ATTACK": "화공"
   },
   "narratorStyle": "군도의 사관. 짧고 단단한 문장, 바다와 바람의 비유를 쓰되 과장하지 않는다. 승자와 패자 모두를 담담하게 기록한다. 한 문장은 40자 안팎.",
   "palette": {
@@ -329,6 +331,24 @@
       "might": "#5B6C7D",
       "wealth": "#D4A64A",
       "trust": "#8E7CC3"
+    }
+  },
+  "intro": "세 세력이 열여덟 개의 섬을 두고 다투는 군도. 철갑 맹약은 칼로, 황금 상단은 금화로, 안개 수도회는 소문과 바람 기도로 싸운다.",
+  "visual": {
+    "theme": "sea",
+    "fleetGlyph": "ship",
+    "display": "serif",
+    "colors": {
+      "night": "#08111C",
+      "panel": "#111F31",
+      "seaGlow": "#173250",
+      "seaDeep": "#060D17",
+      "wave": "#9FC3E0",
+      "shoal": "#5FB3B0",
+      "accent": "#C9A45C",
+      "accentHi": "#E7C57D",
+      "favor": "#86D8C9",
+      "text": "#E9E1CF"
     }
   }
 }

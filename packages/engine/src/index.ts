@@ -16,3 +16,5 @@ export * from './setup.js';
 export * from './resolve.js';
 export * from './log.js';
 export * from './balance.js';
+export * from './modifiers.js';
+export * from './legacy.js';

@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { SeasonIndexEntry, SeasonLog } from './lib/data';
+import type { ChainSeason, SeasonIndexEntry, SeasonLog } from './lib/data';
+import { skinOf } from './lib/data';
+import { themeOf, themeVars } from './lib/theme';
 import { Archive } from './components/Archive';
 import { Viewer } from './components/Viewer';
+import { Transition } from './components/Transition';
 
-type Route = { page: 'archive' } | { page: 'play'; path: string };
+type Route = { page: 'archive' } | { page: 'play'; path: string } | { page: 'transition'; n: number };
 
 function parseHash(): Route {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   if (h.startsWith('play/')) return { page: 'play', path: h.slice(5) };
   if (h === 'archive') return { page: 'archive' };
+  if (h.startsWith('transition/')) return { page: 'transition', n: Number(h.slice(11)) };
   return { page: 'play', path: '' };
 }
 
@@ -23,6 +27,7 @@ const FILE_ROUTE = '~file';
 export function App() {
   const [route, setRoute] = useState<Route>(parseHash());
   const [seasons, setSeasons] = useState<SeasonIndexEntry[]>([]);
+  const [chain, setChain] = useState<ChainSeason[]>([]);
   const [log, setLog] = useState<SeasonLog | null>(null);
   const [label, setLabel] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -37,12 +42,18 @@ export function App() {
   useEffect(() => {
     fetch('./index.json')
       .then((r) => (r.ok ? r.json() : { seasons: [] }))
-      .then((d: { seasons: SeasonIndexEntry[] }) => setSeasons(d.seasons ?? []))
+      .then((d: { seasons: SeasonIndexEntry[]; chain?: ChainSeason[] }) => {
+        setSeasons(d.seasons ?? []);
+        setChain(d.chain ?? []);
+      })
       .catch(() => setSeasons([]));
   }, []);
 
-  // 경로가 없으면 첫 시즌(샘플 우선)
-  const wanted = route.page === 'play' ? route.path || seasons.find((s) => s.path.startsWith('sample/'))?.path || seasons[0]?.path || '' : '';
+  // 경로가 없으면 가장 최근 시즌 사슬, 없으면 샘플
+  const latest = [...chain].reverse().find((s) => s.logPath)?.logPath;
+  const wanted = route.page === 'play' ? route.path || latest || seasons.find((s) => s.path.startsWith('sample/'))?.path || seasons[0]?.path || '' : '';
+  // 세계마다 앱 전체 색·글꼴이 바뀐다 (재생 중인 로그의 월드팩 visual)
+  const theme = themeOf(route.page === 'play' && log ? skinOf(log) : null);
   useEffect(() => {
     if (wanted === FILE_ROUTE && !label.startsWith('file:')) {
       location.hash = '#/play/'; // 새로고침 등으로 파일 내용이 사라진 경우
@@ -79,7 +90,8 @@ export function App() {
 
   return (
     <div
-      className={`app ${dragging ? 'dragging' : ''}`}
+      className={`app theme-${theme.theme} ${dragging ? 'dragging' : ''}`}
+      style={themeVars(theme)}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -112,7 +124,7 @@ export function App() {
             {label.startsWith('file:') && <option value="">{label.slice(5)}</option>}
             {seasons.map((s) => (
               <option key={s.path} value={s.path}>
-                {s.seasonId} · {s.turns}턴
+                {/^season-\d{3}\//.test(s.path) ? `시즌 ${s.number} · ${s.packName}` : `${s.seasonId} · ${s.turns}턴`}
               </option>
             ))}
           </select>
@@ -126,8 +138,10 @@ export function App() {
         </div>
       </header>
       {error && <div className="error">불러오지 못했다: {error}</div>}
-      {route.page === 'archive' ? (
-        <Archive seasons={seasons} onOpen={(p) => (location.hash = `#/play/${p}`)} />
+      {route.page === 'transition' ? (
+        <Transition chain={chain} number={route.n} onPlay={(p) => (location.hash = `#/play/${p}`)} />
+      ) : route.page === 'archive' ? (
+        <Archive seasons={seasons} chain={chain} onOpen={(p) => (location.hash = `#/play/${p}`)} />
       ) : log ? (
         <Viewer key={label} log={log} />
       ) : (

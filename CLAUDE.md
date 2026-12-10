@@ -18,13 +18,15 @@
 ## 구조
 - `packages/engine` 순수 규칙 엔진 (상태/rng/지도/행동/해결/전투/경제/외교/첩보/안개/인물/이벤트/승리/지표)
 - `packages/agents` 휴리스틱(aggressive/schemer/turtle) + 랜덤 에이전트, 모사, mock 사관
-- `packages/worldpacks` 팩 스키마(zod) + `packs/<id>/pack.json`
-- `apps/sim` CLI (`sim`, `balance`)
+- `packages/worldpacks` 팩 스키마(zod)·검증기 + `packs/<id>/pack.json`(시즌 1용) + `candidates/<id>.json`(다음 세계 후보 풀) + 생성기(후보 고르기, 유산 반영, knob 조정)
+- `apps/sim` CLI (`sim`, `balance`, `season start|next`, `export-obsidian`, `index-runs`)
 
 ## 실행
 - `npm run sim -- --pack archipelago-01 --seed 1 --mock --turns 120` → `runs/<seasonId>/log.json` (`--out runs/sample` 로 경로 지정 가능)
 - `npm run sim -- --pack archipelago-01 --seed 1 --llm --max-turns 30 --budget 2` → LLM 실행. `ANTHROPIC_API_KEY`(환경변수 또는 루트 `.env`)가 없으면 실행하지 않는다. `--max-turns`·`--budget` 필수. 모델·가격표는 `config/llm.json`, 모델은 `LORD_MODEL`/`ADVISOR_MODEL`/`CHRONICLER_MODEL`로 덮어쓴다. 사용 통계는 `runs/<id>/llm-stats.json`.
 - `npm run balance -- --pack archipelago-01 --n 1000` → 콘솔 표 + `runs/balance-<timestamp>.json`
+- `npm run season:start` → `runs/season-001/`, `npm run season:next [-- --pick <번호|id> | --auto] [--mode legend|descendants|parallel]` → 검증 → 300시드 밸런스(0.25~0.42, knob 자동 조정 최대 3회) → 플레이 → 유산. 시즌 명령의 `--llm --budget` 상한 $3.
+- `npm run export:obsidian -- --season N | --all` → `exports/obsidian/` (gitignore)
 - `npm test`, `npm run typecheck`
 
 ## 코딩 규칙
@@ -65,3 +67,10 @@
 - 생각(thinking)은 모델 기본값(adaptive)에 `effort: low`로 비용을 누른다. 시스템 프롬프트(규칙 요약+역할+인물)에 `cache_control`.
 - BudgetGuard: 호출마다 가격표로 비용 누적, 80% 경고, 100%면 다음 턴부터 휴리스틱(`meta.mode='mixed'`, `meta.llm.switchedToHeuristicAt`). 한 턴 안의 병렬 호출만큼은 한도를 살짝 넘을 수 있다.
 - LLM 사관은 엔진 이벤트 요약(`eventDigest`)과 군주들의 공개 발언만 받는다. 10턴마다 장 요약을 `TurnRecord.chapter`에 남긴다.
+- M4 시즌: 시즌마다 세계가 통째로 바뀐다(색·바탕 무늬·함대 모양·글꼴·용어). 엔진 규칙과 상성 고리는 그대로, 바뀌는 것은 팩 데이터(`visual`, `glossary`, 이름, 환경력)뿐. 후보 고르기는 직전 세계와 지도 테마(+4)·톤(+2)이 다를수록, 이미 쓴 세계는 −10.
+- 유산 → 다음 세계: 기계 효과는 유물 hook → 같은 원형 세력의 modifier(화이트리스트 6종, 최대 4개)뿐. 나머지(전설·속담·지명·상처·씨앗)는 이름·사건 문구·사관 문체·소개 문구로만 들어간다. `initial_trust_plus_10`은 쌍이 필요해 유물로 넘기지 않는다.
+- 연속성: legend(기본)는 전설 이름을 딴 땅 2곳, descendants는 지명 유래 땅 + "○○ 2세" 재야, parallel은 이전 인물 이름이 같은 원형 세력 이름 풀 앞에 들어간다.
+- 검증 우회 없음: `season:next`는 validatePack 실패면 밸런스 전에 멈추고, 밸런스 실패면 `season.json` status `rejected`. LLM 팩은 validatePack을 zod transform으로 감싸 오류 문장이 재시도 피드백이 되고, 두 번 실패하면 같은 지도 테마의 내장 팩으로 대신한다.
+- 휴리스틱 군주는 `config.ap` 대신 `report.ap`(modifier 반영)를 쓴다. modifier가 없으면 같은 값이라 기준 밸런스는 그대로(1000시드 .327/.345/.301, 중앙값 88).
+- mock 유산·연대기의 '수도/화공/섬'은 팩 용어(`islandKindLabels.capital`, `glossary.FIRE_ATTACK`, `glossary.island`)로 바꿔 쓴다.
+- 뷰어: 월드팩 visual → CSS 변수(앱 루트) + 지도 `#waves`/`#swell` 패턴(ThemePatterns) + FleetGlyph. 명장면 PNG는 지도 SVG에 계산된 스타일을 박아 넣어 캔버스로 그린다(외부 CSS 없이 같은 모습).

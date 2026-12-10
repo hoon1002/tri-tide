@@ -13,6 +13,7 @@ import { assaultIsland, fireAttack, seaEncounters } from './combat.js';
 import { checkVictory } from './victory.js';
 import type { FactionReport } from './fog.js';
 import { buildReport } from './fog.js';
+import { hasMod } from './modifiers.js';
 
 export interface TurnStart {
   state: GameState;
@@ -111,7 +112,7 @@ export function resolveTurn(prev: GameState, raw: Partial<Record<FactionId, unkn
     const fs = s.factions[f];
     if (fs.influence < cfg.pray.cost || fs.prayReadyTurn > s.turn) continue;
     fs.influence -= cfg.pray.cost;
-    fs.prayReadyTurn = s.turn + cfg.pray.cooldown;
+    fs.prayReadyTurn = s.turn + cfg.pray.cooldown - (hasMod(cfg, 'wind_cooldown_minus_3', f) ? 3 : 0);
     const ok = rng.chance(cfg.pray.success);
     const from = s.wind;
     if (ok) s.wind = a.direction;

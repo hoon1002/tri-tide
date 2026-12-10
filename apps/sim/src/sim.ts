@@ -1,12 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { loadEnvFile } from 'node:process';
-import { anthropicClient, resolveApiKey, runLlmSeason, runSeason } from '@tri-tide/agents';
-import type { AgentKind, LlmRunStats, LlmSettings, RoleSettings } from '@tri-tide/agents';
+import { anthropicClient, runLlmSeason, runSeason } from '@tri-tide/agents';
+import type { AgentKind, LlmRunStats } from '@tri-tide/agents';
 import { FACTIONS, SeasonLogSchema } from '@tri-tide/engine';
 import type { SeasonLog } from '@tri-tide/engine';
 import { factionName, loadPack } from '@tri-tide/worldpacks';
 import { num, parseArgs } from './args.js';
+import { loadLlmFile, requireApiKey } from './llm-settings.js';
 
 const root = resolve(import.meta.dirname, '../../..');
 const args = parseArgs(process.argv.slice(2));
@@ -28,21 +28,7 @@ if (!llm) {
   if (!r.log) throw new Error('no log');
   log = r.log;
 } else {
-  // .env(gitignore)가 있으면 읽는다. 키 값은 어디에도 출력하지 않는다.
-  const envFile = join(root, '.env');
-  if (existsSync(envFile)) loadEnvFile(envFile);
-  if (!resolveApiKey()) {
-    console.error(
-      [
-        'ANTHROPIC_API_KEY(또는 TRITIDE_API_KEY)가 설정되어 있지 않아 LLM 실행을 하지 않았다.',
-        '설정 방법(둘 중 하나):',
-        '  1) 저장소 루트에 .env 파일을 만들고 한 줄: ANTHROPIC_API_KEY=sk-ant-...   (.env는 gitignore 되어 있다)',
-        '  2) 셸에서 export ANTHROPIC_API_KEY=sk-ant-...',
-        '키는 https://console.anthropic.com 의 API Keys에서 만든다.',
-      ].join('\n'),
-    );
-    process.exit(2);
-  }
+  requireApiKey(root);
   if (args['max-turns'] === undefined && args.turns === undefined) {
     console.error('--llm 실행에는 --max-turns 를 명시해야 한다 (첫 실행은 --max-turns 30 --budget 2).');
     process.exit(2);
@@ -52,17 +38,8 @@ if (!llm) {
     console.error('--llm 실행에는 --budget <USD> 를 명시해야 한다.');
     process.exit(2);
   }
-  const file = JSON.parse(readFileSync(join(root, 'config/llm.json'), 'utf8')) as {
-    roles: Record<'lord' | 'advisor' | 'chronicler', RoleSettings>;
-    pricing: LlmSettings['pricing'];
-    retries: number;
-    timeoutMs: number;
-  };
-  const roles = structuredClone(file.roles);
-  if (process.env.LORD_MODEL) roles.lord.model = process.env.LORD_MODEL;
-  if (process.env.ADVISOR_MODEL) roles.advisor.model = process.env.ADVISOR_MODEL;
-  if (process.env.CHRONICLER_MODEL) roles.chronicler.model = process.env.CHRONICLER_MODEL;
-  for (const r of Object.values(roles)) if (!file.pricing[r.model]) throw new Error(`config/llm.json 가격표에 ${r.model}이 없다`);
+  const file = loadLlmFile(root);
+  const roles = file.roles;
   console.log(`[llm] 군주 ${roles.lord.model} · 모사 ${roles.advisor.model} · 사관 ${roles.chronicler.model} · 예산 $${budget} · ${turns}턴`);
   const r = await runLlmSeason({
     pack,

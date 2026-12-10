@@ -138,6 +138,10 @@ export const LogSkinSchema = z.object({
   islandKindLabels: z.record(z.string()),
   glossary: z.record(z.string()),
   titles: z.record(z.array(z.string())),
+  /** 뷰어 테마 (월드팩 visual). 없으면 해도 기본 테마 */
+  visual: z.record(z.unknown()).optional(),
+  /** 새 세계 소개 문구 (시즌 전환 화면) */
+  intro: z.string().optional(),
 });
 export type LogSkin = z.infer<typeof LogSkinSchema>;
 

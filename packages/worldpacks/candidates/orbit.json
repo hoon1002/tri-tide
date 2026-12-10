@@ -1,0 +1,359 @@
+{
+ "candidate": {
+  "concept": "부서진 행성의 궤도에서 산소·광물·정보를 다투는 정거장 전쟁",
+  "mapping": {
+   "might": "중력망치 군단: 장갑 함대",
+   "wealth": "궤도 교역조합: 무역",
+   "trust": "신호 수도회: 해커와 수도사"
+  },
+  "environment": "태양풍",
+  "tone": "dark",
+  "mapTheme": "void",
+  "defaultContinuity": "legend"
+ },
+ "pack": {
+  "id": "orbit",
+  "name": "부서진 궤도 성단",
+  "tone": "dark",
+  "intro": "행성이 부서진 뒤, 남은 것은 소행성과 낡은 정거장뿐이다. 중력망치 군단, 궤도 교역조합, 신호 수도회가 산소와 광물과 정보를 두고 궤도를 다툰다. 항성에서 불어오는 태양풍이 방향을 틀 때마다 항로가 열리고 닫힌다.",
+  "calendar": {
+   "seasonNames": [
+    "근일점",
+    "방출기",
+    "원일점",
+    "정적기"
+   ]
+  },
+  "environment": {
+   "name": "태양풍",
+   "directionLabels": [
+    "서향 태양풍",
+    "북서향 태양풍",
+    "북동향 태양풍",
+    "동향 태양풍",
+    "남동향 태양풍",
+    "남서향 태양풍"
+   ],
+   "favorableText": "태양풍이 돛을 민다. 추진제가 남는다.",
+   "adverseText": "태양풍이 정면으로 부딪힌다. 선체가 삐걱댄다."
+  },
+  "factions": [
+   {
+    "archetype": "might",
+    "name": "중력망치 군단",
+    "shortName": "망치",
+    "motto": "질량이 곧 정의다",
+    "emblem": "hammer",
+    "description": "무거운 장갑선을 모는 군사 정권. 싸움에 가장 강하지만 산소와 연료를 많이 태운다."
+   },
+   {
+    "archetype": "wealth",
+    "name": "궤도 교역조합",
+    "shortName": "조합",
+    "motto": "모든 원자에는 가격표가 붙는다",
+    "emblem": "ring",
+    "description": "정거장 도킹권을 쥔 무역 조합. 크레딧으로 용병선을 산다. 정면 전투에는 약하다."
+   },
+   {
+    "archetype": "trust",
+    "name": "신호 수도회",
+    "shortName": "신호",
+    "motto": "잡음 속에 진실이 있다",
+    "emblem": "antenna",
+    "description": "우주 잡음을 해독하는 수도사와 해커들. 거짓 신호로 싸우고, 항성 공명으로 태양풍을 비튼다."
+   }
+  ],
+  "terrain": {
+   "islandKindLabels": {
+    "capital": "모항 정거장",
+    "port": "도킹링",
+    "fortress": "방어 위성",
+    "farmland": "수경 농장",
+    "shrine": "신호탑",
+    "market": "교역 허브",
+    "reef": "파편대"
+   },
+   "namePool": [
+    "케레스문",
+    "녹슨고리",
+    "유리돔",
+    "검은우물",
+    "얼음혜성",
+    "제7도크",
+    "산소정원",
+    "철광맥",
+    "침묵의탑",
+    "붉은위성",
+    "파편해",
+    "은빛닻",
+    "망각궤도",
+    "쌍둥이암석",
+    "빛의창",
+    "유령정거장",
+    "카본벨트",
+    "심연포트",
+    "늙은등대성",
+    "새벽궤도"
+   ],
+   "routeLabel": "궤도로"
+  },
+  "characters": {
+   "namePools": {
+    "might": [
+     "녹스",
+     "타르바",
+     "브레크",
+     "하스크",
+     "코바",
+     "드레이븐",
+     "골리아",
+     "스턴",
+     "마그너",
+     "베르크"
+    ],
+    "wealth": [
+     "오리아",
+     "칼릭스",
+     "델타린",
+     "세라핀",
+     "루카스",
+     "미라벨",
+     "퀸텐",
+     "엘로라",
+     "프라임",
+     "비비안"
+    ],
+    "trust": [
+     "젠",
+     "뮤라",
+     "에코",
+     "시그나",
+     "노이스",
+     "파이아",
+     "리버브",
+     "아이온",
+     "실렌스",
+     "오로라"
+    ],
+    "free": [
+     "밴디트",
+     "로그",
+     "스카이",
+     "네뷸",
+     "퀘이사",
+     "펄서"
+    ]
+   },
+   "titles": {
+    "lord": [
+     "총사령",
+     "조합장",
+     "대수도사"
+    ],
+    "advisor": [
+     "전략참모",
+     "회계관",
+     "해독사"
+    ],
+    "general": [
+     "함장",
+     "호위선장",
+     "신호기사"
+    ],
+    "free": [
+     "떠돌이 조종사",
+     "표류자",
+     "용병 선장"
+    ]
+   }
+  },
+  "eventTexts": {
+   "QUIET": [
+    "{season}, 궤도는 고요했다. 통신 잡음만 흘렀다.",
+    "도킹링은 닫혀 있었고, 주파수마다 소문만 오갔다."
+   ],
+   "BATTLE": [
+    "{actor}의 선단이 {island}로 역추진하며 돌입했다.",
+    "{island} 궤도에서 {actor}와(과) {target}의 포격이 교차했다."
+   ],
+   "CAPTURE": [
+    "{island}의 비컨이 {actor}의 신호로 바뀌었다.",
+    "{target}은(는) {island}을(를) 잃었다. 새 관제권은 {actor}에게 있다."
+   ],
+   "CAPTURE_NEUTRAL": [
+    "{actor}이(가) 주인 없던 {island}에 도킹해 관제권을 넘겨받았다."
+   ],
+   "CAPITAL_FALL": [
+    "{target}의 모항 {island}이(가) 함락되었다. 성단의 심장이 멎었다.",
+    "{actor}의 장갑선이 {island}의 에어록을 뚫었다."
+   ],
+   "REPELLED": [
+    "{island}의 방어 포대가 {actor}의 선단을 밀어냈다.",
+    "{actor}은(는) {island} 앞에서 장갑만 녹이고 물러났다."
+   ],
+   "SEA_BATTLE": [
+    "궤도로 위에서 {actor}와(과) {target}의 선단이 교차했다.",
+    "레이더 그림자 속 조우, 먼저 쏜 쪽이 살아남았다."
+   ],
+   "FIRE_ATTACK": [
+    "태양풍을 탄 플라즈마 어뢰가 {island}의 선단을 삼켰다.",
+    "{actor}의 플라즈마 일제사격, {island} 궤도가 하얗게 타올랐다."
+   ],
+   "BACKFIRE": [
+    "태양풍이 돌아섰다. {actor}의 플라즈마가 제 선단을 덮쳤다.",
+    "공명이 닿은 것일까. {island} 앞에서 {actor}의 어뢰가 역류했다."
+   ],
+   "PRAY_WIND": [
+    "신호 수도회가 항성에 공명 신호를 보냈고, 태양풍이 {direction}(으)로 꺾였다.",
+    "신호탑이 노래하자 태양풍의 방향이 비틀렸다."
+   ],
+   "PRAY_FAIL": [
+    "항성은 공명에 응답하지 않았다."
+   ],
+   "BETRAYAL": [
+    "{character}이(가) {target}의 주파수를 끊고 {actor}에게 투항했다.",
+    "밤사이 {character}의 함선 식별 코드가 {actor}의 것으로 바뀌었다."
+   ],
+   "ISLAND_FLIP": [
+    "관제관 {character}이(가) {island}의 도킹 권한을 통째로 {actor}에게 넘겼다."
+   ],
+   "TREATY_FORMED": [
+    "{actor}와(과) {target}이(가) 암호 키를 교환했다.",
+    "{actor}와(과) {target} 사이에 상호 방어 프로토콜이 체결되었다."
+   ],
+   "TREATY_BROKEN": [
+    "{actor}이(가) {target}와(과)의 암호 키를 폐기했다."
+   ],
+   "TREATY_VIOLATED": [
+    "{actor}의 포문이 동맹 {target}을(를) 겨눴다.",
+    "프로토콜은 데이터였고, 배신은 플라즈마였다. {actor}이(가) {target}을(를) 쳤다."
+   ],
+   "ESPIONAGE": [
+    "{actor}의 침투 코드가 {target}의 네트워크에 스며들었다.",
+    "누군가 {target}의 통신망에 거짓 신호를 흘렸다."
+   ],
+   "ASSASSINATION": [
+    "{character}의 생명유지장치가 꺼졌다. 배후에 {actor}이(가) 있다는 소문이 돈다."
+   ],
+   "LORD_DIED": [
+    "{target}의 지도자 {character}이(가) 진공 속으로 떠났다."
+   ],
+   "SUCCESSION": [
+    "{target}의 새 지도자로 {character}이(가) 섰다. 모든 함장이 경례한 것은 아니다."
+   ],
+   "ELIMINATED": [
+    "{target}의 마지막 신호가 끊겼다."
+   ],
+   "REVOLT": [
+    "{island}의 거주민들이 봉기해 {target}의 비컨을 껐다."
+   ],
+   "STARVATION": [
+    "{target}의 산소 탱크가 바닥났다. 승무원들이 숨을 헐떡인다."
+   ],
+   "PLUNDER": [
+    "{actor}이(가) {island}의 금고를 털어 크레딧 {value}를 챙겼다."
+   ],
+   "INVALID_ORDER": [
+    "{actor}의 명령 패킷이 전송 중 손상되었다."
+   ],
+   "WIND_SHIFT": [
+    "태양풍이 {direction}(으)로 바뀌었다."
+   ],
+   "LETTER_INTERCEPTED": [
+    "{actor}이(가) 남의 암호 통신을 가로채 해독했다."
+   ],
+   "TALENT_RECRUITED": [
+    "{character}이(가) {actor}의 선단에 합류했다."
+   ],
+   "STORM": [
+    "태양 플레어가 궤도로를 덮쳤다. 두 계절 동안 항로가 닫힌다."
+   ],
+   "PLAGUE": [
+    "{island}의 환기 장치에 곰팡이가 번진다."
+   ],
+   "FAMINE": [
+    "{target}의 수경 농장이 오염되었다."
+   ],
+   "TALENT_APPEARS": [
+    "표류하던 구명정에서 {character}(이)라는 조종사가 발견되었다."
+   ],
+   "RELIC_FOUND": [
+    "{target}이(가) 파편대에서 옛 문명의 코어를 건져 올렸다."
+   ],
+   "WINDFALL": [
+    "{target}의 레이더에 버려진 화물선이 걸렸다."
+   ],
+   "SCHISM": [
+    "{island}의 신호탑에서 잡음을 해석하는 법을 두고 수도사들이 갈라졌다."
+   ],
+   "OMEN": [
+    "깊은 우주에서 반복되는 신호가 잡혔다. 아무도 해독하지 못했다."
+   ],
+   "TRADE_BOOM": [
+    "교역 허브마다 화물선이 줄을 선다."
+   ],
+   "ENDING": [
+    "성단의 한 시대가 저물었다."
+   ]
+  },
+  "headlines": {
+   "BACKFIRE": "{island} 앞 플라즈마 역류",
+   "FIRE_ATTACK": "{island}의 백색 섬광",
+   "PRAY_WIND": "공명이 태양풍을 비틀다",
+   "PRAY_FAIL": "응답 없는 항성",
+   "SEA_BATTLE": "궤도로 위의 교차",
+   "WIND_SHIFT": "태양풍이 바뀌다",
+   "STORM": "태양 플레어"
+  },
+  "glossary": {
+   "might": "화력",
+   "wit": "연산",
+   "charm": "신망",
+   "ambition": "야망",
+   "integrity": "충의",
+   "gold": "크레딧",
+   "supplies": "산소",
+   "influence": "대역폭",
+   "fleet": "선단",
+   "fireship": "플라즈마 어뢰",
+   "PRAY_WIND": "항성 공명",
+   "island": "정거장",
+   "FIRE_ATTACK": "플라즈마 일제사격"
+  },
+  "narratorStyle": "성단 관제 기록관. 차갑고 건조한 로그 문체에 가끔 시적인 한 줄을 섞는다. 숫자는 사건 목록에 있는 것만. 한 문장은 40자 안팎.",
+  "palette": {
+   "sea": "#0A0D1E",
+   "land": "#C9CFDF",
+   "factions": {
+    "might": "#D9534F",
+    "wealth": "#F0B429",
+    "trust": "#4FC3F7"
+   }
+  },
+  "visual": {
+   "theme": "void",
+   "fleetGlyph": "craft",
+   "display": "sans",
+   "colors": {
+    "night": "#05060D",
+    "panel": "#0D1020",
+    "seaGlow": "#1B1F4A",
+    "seaDeep": "#020309",
+    "wave": "#9FB4FF",
+    "shoal": "#6F7DFF",
+    "accent": "#8FD3FF",
+    "accentHi": "#C8ECFF",
+    "favor": "#FFD36E",
+    "text": "#E6ECFF"
+   }
+  },
+  "balanceKnobs": {
+   "fog": {
+    "strengthNoise": 0.42
+   }
+  },
+  "continuity": {
+   "mode": "legend"
+  }
+ }
+}

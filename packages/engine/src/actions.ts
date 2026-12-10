@@ -3,6 +3,7 @@ import type { Config } from './config.js';
 import type { FactionId, GameState } from './state.js';
 import { BUILDING_KINDS, FACTIONS, atPeace, allied, findChar, findFleet, findIsland, routeBetween } from './state.js';
 import { windRelation } from './wind.js';
+import { apFor, hasMod } from './modifiers.js';
 
 const Faction = z.enum(FACTIONS);
 
@@ -71,7 +72,8 @@ export function talentCost(s: GameState, id: string): number {
 
 export function recruitCost(cfg: Config, f: FactionId, amount: number): { gold: number; supplies: number } {
   const e = cfg.economy;
-  const disc = f === 'might' ? 1 - e.mightRecruitDiscount : 1;
+  let disc = f === 'might' ? 1 - e.mightRecruitDiscount : 1;
+  if (hasMod(cfg, 'recruit_cost_minus_10', f)) disc *= 0.9;
   return { gold: Math.ceil(amount * e.recruitGold * disc), supplies: Math.ceil(amount * e.recruitSupplies * disc) };
 }
 
@@ -213,7 +215,7 @@ export function sanitizeDecision(
     }
     const a = p.data;
     const free = isFreeAction(a);
-    if (!free && ap >= s.config.ap) {
+    if (!free && ap >= apFor(s.config, f, s.turn)) {
       rejected.push({ action: a, reason: 'out of AP' });
       continue;
     }

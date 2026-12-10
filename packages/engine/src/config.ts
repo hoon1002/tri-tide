@@ -13,6 +13,8 @@ export const DEFAULT_CONFIG = {
   events: { drawChance: 0.5 },
   victory: { hegemonyIslands: 13, hegemonyHoldTurns: 3, concordHoldTurns: 16, concordEarliestTurn: 60, endgameTurns: 20 },
   budget: { usdPerSeason: 8, warnAt: 0.8 },
+  /** 유산·월드팩이 거는 기계적 효과 (화이트리스트, modifiers.ts) */
+  modifiers: [] as { id: string; faction?: 'might' | 'wealth' | 'trust'; pair?: ['might' | 'wealth' | 'trust', 'might' | 'wealth' | 'trust']; source?: string }[],
   models: { lord: 'claude-sonnet-5-5', advisor: 'claude-haiku-5-5', chronicler: 'claude-sonnet-5-5' },
 
   // ---- 이하 SPEC에 수치가 없는 구현 세부 ----

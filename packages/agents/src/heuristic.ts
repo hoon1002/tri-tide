@@ -438,7 +438,7 @@ export function heuristicLord(report: FactionReport, ctx: AgentContext): LordOut
   const usedTags = new Map<string, number>();
   let budget = { gold: report.resources.gold, influence: report.resources.influence };
   for (const c of cands) {
-    if (chosen.length >= ctx.config.ap) break;
+    if (chosen.length >= report.ap) break; // 유산 modifier(ap_bonus_once_per_10)가 반영된 이번 계절 행동력
     if (c.score < 0.35) break;
     const a = c.action;
     if ('fleetId' in a && a.type !== 'APPOINT') {

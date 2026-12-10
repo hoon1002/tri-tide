@@ -83,3 +83,72 @@ export function FlameGlyph({ size = 1 }: { size?: number }) {
     </g>
   );
 }
+
+type GlyphProps = { color: string; scale?: number; ghost?: boolean; flip?: boolean };
+const ink = '#120d08';
+const g = (ghost: boolean | undefined, color: string, fill: string) => ({
+  fill: ghost ? 'none' : fill,
+  stroke: ghost ? color : ink,
+  strokeDasharray: ghost ? '2.5 2' : undefined,
+});
+
+/** 사막 대상: 짐 실은 낙타 실루엣 */
+export function CaravanGlyph({ color, scale = 1, ghost, flip }: GlyphProps) {
+  return (
+    <g transform={`scale(${(flip ? -1 : 1) * scale},${scale})`}>
+      <path d="M-12,4 Q-12,-4 -6,-4 Q-4,-10 0,-4 Q3,-11 6,-4 L9,-8 Q12,-10 13,-7 L11,-5 L9,0 L9,8 M-10,4 L-10,8 M-4,4 L-4,8 M5,4 L5,8" {...g(ghost, color, color)} strokeWidth={1} strokeLinejoin="round" />
+      {!ghost && <rect x={-7} y={-9} width={8} height={5} rx={1} fill="#F3EAD3" stroke={ink} strokeWidth={0.7} />}
+    </g>
+  );
+}
+
+/** 우주 선단: 날렵한 함선 + 엔진 불꽃 */
+export function CraftGlyph({ color, scale = 1, ghost, flip }: GlyphProps) {
+  return (
+    <g transform={`scale(${(flip ? -1 : 1) * scale},${scale})`}>
+      {!ghost && <path d="M-12,0 L-18,-2 L-16,0 L-18,2 Z" fill="#8FD3FF" opacity={0.8} />}
+      <path d="M-11,-3 L6,-5 L14,0 L6,5 L-11,3 Z" {...g(ghost, color, color)} strokeWidth={0.9} />
+      <path d="M-6,-4 L-10,-10 L-2,-4 M-6,4 L-10,10 L-2,4" {...g(ghost, color, color)} strokeWidth={0.8} />
+      {!ghost && <path d="M3,-2 L9,0 L3,2 Z" fill="#E6ECFF" stroke={ink} strokeWidth={0.5} />}
+    </g>
+  );
+}
+
+/** 캠퍼스 패거리: 동아리 버스 */
+export function BusGlyph({ color, scale = 1, ghost, flip }: GlyphProps) {
+  return (
+    <g transform={`scale(${(flip ? -1 : 1) * scale},${scale})`}>
+      <rect x={-12} y={-8} width={24} height={13} rx={3} {...g(ghost, color, color)} strokeWidth={0.9} />
+      {!ghost && [-8, -2, 4].map((x) => <rect key={x} x={x} y={-6} width={4.5} height={4} rx={0.8} fill="#EEF4EF" stroke={ink} strokeWidth={0.4} />)}
+      <circle cx={-6} cy={6} r={2.6} {...g(ghost, color, '#2b2b2b')} strokeWidth={0.8} />
+      <circle cx={6} cy={6} r={2.6} {...g(ghost, color, '#2b2b2b')} strokeWidth={0.8} />
+    </g>
+  );
+}
+
+/** 원소 정령 무리: 꼬리 달린 불꽃 구슬 */
+export function SpiritGlyph({ color, scale = 1, ghost, flip }: GlyphProps) {
+  return (
+    <g transform={`scale(${(flip ? -1 : 1) * scale},${scale})`}>
+      {!ghost && <circle r={11} fill={color} opacity={0.22} />}
+      <path d="M8,0 C8,-7 0,-9 -4,-6 C-8,-3 -12,-6 -16,-3 C-12,-2 -10,2 -14,5 C-8,6 -6,4 -3,6 C2,9 8,6 8,0 Z" {...g(ghost, color, color)} strokeWidth={0.9} />
+      {!ghost && <circle cx={2} cy={-1} r={2.4} fill="#FFF6E8" />}
+    </g>
+  );
+}
+
+/** 테마별 함대 모양 */
+export function FleetGlyph({ kind, ...p }: GlyphProps & { kind: string }) {
+  switch (kind) {
+    case 'caravan':
+      return <CaravanGlyph {...p} />;
+    case 'craft':
+      return <CraftGlyph {...p} />;
+    case 'bus':
+      return <BusGlyph {...p} />;
+    case 'spirit':
+      return <SpiritGlyph {...p} />;
+    default:
+      return <ShipGlyph {...p} />;
+  }
+}

@@ -37,6 +37,8 @@ export function assignPersonalities(seed: number): Record<FactionId, Personality
 export function buildConfig(pack: WorldPack, turns?: number, override?: ConfigOverride): Config {
   let cfg = mergeConfig(DEFAULT_CONFIG, (pack.balanceKnobs ?? {}) as ConfigOverride);
   cfg = mergeConfig(cfg, override);
+  // 유산·월드팩 modifier (검증된 화이트리스트)는 엔진 config로 그대로 넘긴다
+  if (pack.modifiers?.length) cfg.modifiers = pack.modifiers.map((m) => ({ ...m })) as Config['modifiers'];
   if (turns !== undefined) cfg.maxTurns = turns;
   return cfg;
 }
@@ -57,6 +59,8 @@ export function packSkin(pack: WorldPack): LogSkin {
     islandKindLabels: pack.terrain.islandKindLabels,
     glossary: pack.glossary,
     titles: pack.characters.titles,
+    ...(pack.visual ? { visual: pack.visual as unknown as Record<string, unknown> } : {}),
+    ...(pack.intro ? { intro: pack.intro } : {}),
   };
 }
 

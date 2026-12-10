@@ -1,0 +1,370 @@
+{
+ "candidate": {
+  "concept": "불·풀·물 세 원소가 상성의 고리로 맞물린 신화의 대지",
+  "mapping": {
+   "might": "불 (잿불 군단): 풀을 태운다",
+   "wealth": "풀 (푸른뿌리 연합): 물을 마신다",
+   "trust": "물 (깊은물 결사): 불을 끈다"
+  },
+  "environment": "정령의 숨결",
+  "tone": "mythic",
+  "mapTheme": "elemental",
+  "defaultContinuity": "legend"
+ },
+ "pack": {
+  "id": "elemental",
+  "name": "세 원소의 땅",
+  "tone": "mythic",
+  "intro": "바다가 마르고 남은 대지에서 세 원소가 깨어났다. 불은 풀을 태우고, 풀은 물을 마시고, 물은 불을 끈다. 어느 원소도 영원히 이길 수 없는 땅에서, 정령의 숨결이 방향을 바꿀 때마다 판도가 뒤집힌다.",
+  "calendar": {
+   "seasonNames": [
+    "싹트는 달",
+    "타는 달",
+    "젖는 달",
+    "잠드는 달"
+   ]
+  },
+  "environment": {
+   "name": "정령의 숨결",
+   "directionLabels": [
+    "서녘 숨결",
+    "북서녘 숨결",
+    "북동녘 숨결",
+    "동녘 숨결",
+    "남동녘 숨결",
+    "남서녘 숨결"
+   ],
+   "favorableText": "숨결이 등을 민다. 정령이 우리 편이다.",
+   "adverseText": "숨결이 얼굴을 때린다. 정령이 등을 돌렸다."
+  },
+  "factions": [
+   {
+    "archetype": "might",
+    "name": "잿불 군단",
+    "shortName": "불",
+    "motto": "타오르는 것만이 남는다",
+    "emblem": "flame",
+    "description": "화산 기슭의 전사 부족. 싸움에 가장 강하지만, 땔감이 떨어지면 불길도 꺼진다."
+   },
+   {
+    "archetype": "wealth",
+    "name": "푸른뿌리 연합",
+    "shortName": "풀",
+    "motto": "자라는 것이 이긴다",
+    "emblem": "leaf",
+    "description": "숲과 들을 엮은 뿌리의 연합. 가장 풍요롭고 씨앗으로 용병을 산다. 불 앞에서는 약하다."
+   },
+   {
+    "archetype": "trust",
+    "name": "깊은물 결사",
+    "shortName": "물",
+    "motto": "물은 스며들어 이긴다",
+    "emblem": "drop",
+    "description": "호수와 늪의 점술사들. 안개와 소문으로 싸우고, 물결을 불러 숨결을 바꾼다."
+   }
+  ],
+  "terrain": {
+   "islandKindLabels": {
+    "capital": "왕좌",
+    "port": "나루",
+    "fortress": "보루",
+    "farmland": "들",
+    "shrine": "제단",
+    "market": "장터",
+    "reef": "바위턱"
+   },
+   "namePool": [
+    "잿더미언덕",
+    "불씨골",
+    "용암목",
+    "그을린벌",
+    "이끼숲",
+    "고사리들",
+    "덩굴성",
+    "버섯골",
+    "꽃가루벌",
+    "이슬샘",
+    "물안개못",
+    "소용돌이늪",
+    "조약돌여울",
+    "거울호수",
+    "번개바위",
+    "흙비탈",
+    "바람꽃언덕",
+    "무지개폭포",
+    "서리고개",
+    "반딧불늪"
+   ],
+   "routeLabel": "숨길"
+  },
+  "characters": {
+   "namePools": {
+    "might": [
+     "이그나",
+     "칼데라",
+     "브라젠",
+     "엠버",
+     "스코치",
+     "볼카",
+     "플리어",
+     "진더",
+     "애쉬론",
+     "하르카"
+    ],
+    "wealth": [
+     "실바",
+     "펀리",
+     "모스카",
+     "브라이어",
+     "아이비나",
+     "로완",
+     "세레니",
+     "바인",
+     "클로버",
+     "타임"
+    ],
+    "trust": [
+     "네리스",
+     "코랄린",
+     "티데아",
+     "미스트라",
+     "라구나",
+     "리플레",
+     "마레아",
+     "아쿠엘",
+     "플루비아",
+     "세렌"
+    ],
+    "free": [
+     "오브",
+     "루멘",
+     "카르스트",
+     "퀼",
+     "벡스",
+     "테라",
+     "노바크",
+     "사일러"
+    ]
+   },
+   "titles": {
+    "lord": [
+     "불왕",
+     "뿌리어머니",
+     "깊은목소리"
+    ],
+    "advisor": [
+     "불점술사",
+     "씨앗지기",
+     "물점술사"
+    ],
+    "general": [
+     "불꽃대장",
+     "가시기사",
+     "파도기사"
+    ],
+    "free": [
+     "떠돌이 정령사",
+     "은둔자",
+     "원소 용병"
+    ]
+   }
+  },
+  "eventTexts": {
+   "QUIET": [
+    "{season}, 세 원소가 숨을 골랐다. 누구도 먼저 타오르지 않았다.",
+    "들판에 이슬만 맺혔다. 정령들은 서로를 지켜보았다."
+   ],
+   "BATTLE": [
+    "{actor}의 무리가 {island}로 쏟아져 들어갔다.",
+    "{island}에서 {actor}와(과) {target}의 원소가 맞부딪혔다."
+   ],
+   "CAPTURE": [
+    "{island}에 {actor}의 기운이 뿌리내렸다.",
+    "{target}은(는) {island}을(를) 잃었다. 이제 그 땅은 {actor}의 색으로 물든다."
+   ],
+   "CAPTURE_NEUTRAL": [
+    "주인 없던 {island}이(가) {actor}의 원소에 물들었다.",
+    "{island}의 작은 정령들이 {actor}에게 고개를 숙였다."
+   ],
+   "CAPITAL_FALL": [
+    "{target}의 왕좌 {island}이(가) 무너졌다. 원소의 심장이 멎었다.",
+    "{actor}이(가) {island}의 왕좌를 차지했다. {target}의 불씨, 혹은 뿌리, 혹은 샘이 꺼져 간다."
+   ],
+   "REPELLED": [
+    "{island}의 수호 정령이 {actor}을(를) 밀어냈다.",
+    "{actor}은(는) {island} 앞에서 기운만 흩뜨리고 물러났다."
+   ],
+   "SEA_BATTLE": [
+    "숨길 한가운데서 {actor}와(과) {target}의 무리가 엉켰다.",
+    "두 원소가 길 위에서 부딪혀 김이 피어올랐다."
+   ],
+   "FIRE_ATTACK": [
+    "숨결을 탄 폭주석이 {island}을(를) 원소의 폭풍으로 덮었다.",
+    "{actor}의 원소 폭주, {island}의 하늘이 색을 잃었다."
+   ],
+   "BACKFIRE": [
+    "숨결이 돌아섰다. {actor}의 폭주석이 제 무리를 덮쳤다.",
+    "물결 부름이 닿았다. {island} 앞에서 {actor}의 폭주가 거꾸로 터졌다."
+   ],
+   "PRAY_WIND": [
+    "깊은물 결사가 밤새 물결을 불렀고, 새벽에 숨결이 {direction}(으)로 꺾였다.",
+    "호수의 수면이 일어서더니 정령의 숨결이 방향을 바꿨다."
+   ],
+   "PRAY_FAIL": [
+    "물결 부름은 메아리만 남겼다.",
+    "정령은 이번에는 대답하지 않았다."
+   ],
+   "BETRAYAL": [
+    "{character}이(가) {target}의 색을 버리고 {actor}의 원소를 받아들였다.",
+    "하룻밤 사이 {character}의 기운이 {actor}의 빛깔로 바뀌었다."
+   ],
+   "ISLAND_FLIP": [
+    "수호자 {character}이(가) {island}을(를) 통째로 {actor}에게 넘겼다."
+   ],
+   "TREATY_FORMED": [
+    "{actor}와(과) {target}이(가) 원소의 맹세를 나눴다.",
+    "불과 물이 섞이지 않듯, 그래도 {actor}와(과) {target}은(는) 손을 잡았다."
+   ],
+   "TREATY_BROKEN": [
+    "{actor}이(가) {target}와(과)의 맹세를 태워 버렸다.",
+    "맹세의 잎이 시들기도 전에 {actor}은(는) 돌아섰다."
+   ],
+   "TREATY_VIOLATED": [
+    "{actor}의 원소가 맹세의 상대 {target}을(를) 덮쳤다.",
+    "맹세는 이슬이었고, 배신은 불길이었다. {actor}이(가) {target}을(를) 쳤다."
+   ],
+   "ESPIONAGE": [
+    "{actor}의 정령이 {target}의 땅에 스며들었다.",
+    "누군가 {target}의 귀에 물안개 같은 말을 흘렸다."
+   ],
+   "ASSASSINATION": [
+    "{character}이(가) 쓰러졌다. 배후에 {actor}의 그림자가 있다는 소문이 돈다.",
+    "아무도 보지 못한 사이, {character}의 숨결이 끊겼다."
+   ],
+   "LORD_DIED": [
+    "{target}의 군주 {character}이(가) 원소로 돌아갔다."
+   ],
+   "SUCCESSION": [
+    "{target}의 새 군주로 {character}이(가) 섰다. 모든 정령이 고개를 숙인 것은 아니다."
+   ],
+   "ELIMINATED": [
+    "{target}의 원소가 이 땅에서 사라졌다.",
+    "{target}의 마지막 기운이 흩어졌다."
+   ],
+   "REVOLT": [
+    "{island}의 작은 정령들이 들고일어나 {target}의 색을 지웠다."
+   ],
+   "STARVATION": [
+    "{target}의 곳간이 비었다. 정령들의 빛이 흐려진다."
+   ],
+   "PLUNDER": [
+    "{actor}이(가) {island}의 씨앗 창고를 털어 금화 {value}를 챙겼다."
+   ],
+   "INVALID_ORDER": [
+    "{actor}의 명령이 정령의 말로 옮겨지다 엉켰다."
+   ],
+   "WIND_SHIFT": [
+    "정령의 숨결이 {direction}(으)로 바뀌었다."
+   ],
+   "LETTER_INTERCEPTED": [
+    "{actor}의 손에 남의 밀서가 떨어졌다. 잎맥 사이에 숨긴 글이었다."
+   ],
+   "TALENT_RECRUITED": [
+    "{character}이(가) {actor}의 부름에 응했다."
+   ],
+   "STORM": [
+    "원소 폭풍이 숨길을 덮었다. 두 계절 동안 길이 닫힌다.",
+    "하늘에서 불비와 우박이 함께 쏟아졌다."
+   ],
+   "PLAGUE": [
+    "{island}에 잿빛 곰팡이가 번진다."
+   ],
+   "FAMINE": [
+    "{target}의 들판이 말라붙었다.",
+    "씨앗이 싹트지 않았다. {target}의 곳간이 줄어든다."
+   ],
+   "TALENT_APPEARS": [
+    "바위틈에서 {character}(이)라는 정령사가 나타났다.",
+    "떠돌이 정령사 {character}의 소문이 퍼진다."
+   ],
+   "RELIC_FOUND": [
+    "{target}이(가) 땅속에서 오래된 원소석을 캐냈다."
+   ],
+   "WINDFALL": [
+    "{target}의 장터에 뜻밖의 보석비가 내렸다."
+   ],
+   "SCHISM": [
+    "{island}의 제단에서 원소를 섬기는 법을 두고 다툼이 났다."
+   ],
+   "OMEN": [
+    "세 원소의 빛이 한밤에 겹쳐 떴다. 누군가는 대격변의 징조라 했다.",
+    "불꽃이 파랗게 탔다. 정령들이 수군거린다."
+   ],
+   "TRADE_BOOM": [
+    "장터마다 씨앗과 불씨와 샘물이 오간다."
+   ],
+   "ENDING": [
+    "원소의 한 시대가 저물었다."
+   ]
+  },
+  "headlines": {
+   "BACKFIRE": "{island} 앞 원소 역류",
+   "FIRE_ATTACK": "{island}의 원소 폭주",
+   "PRAY_WIND": "물결이 숨결을 꺾다",
+   "PRAY_FAIL": "닿지 않은 물결 부름",
+   "SEA_BATTLE": "숨길 위의 충돌",
+   "WIND_SHIFT": "숨결이 바뀌다",
+   "STORM": "원소 폭풍"
+  },
+  "glossary": {
+   "might": "투지",
+   "wit": "통찰",
+   "charm": "공명",
+   "ambition": "갈망",
+   "integrity": "맹세",
+   "gold": "보석",
+   "supplies": "양분",
+   "influence": "영기",
+   "fleet": "무리",
+   "fireship": "폭주석",
+   "PRAY_WIND": "물결 부름",
+   "island": "영역",
+   "FIRE_ATTACK": "원소 폭주"
+  },
+  "narratorStyle": "원소의 땅을 노래하는 음유시인. 불, 풀, 물의 감각(열기, 향기, 물소리)으로 장면을 그리되 한 문장은 40자 안팎으로 짧게 끊는다. 신화처럼 장엄하지만 승패는 정확하게 적는다.",
+  "palette": {
+   "sea": "#2A2140",
+   "land": "#EFE3CF",
+   "factions": {
+    "might": "#E2553B",
+    "wealth": "#5DAA4E",
+    "trust": "#3C8FD6"
+   }
+  },
+  "visual": {
+   "theme": "elemental",
+   "fleetGlyph": "spirit",
+   "display": "round",
+   "colors": {
+    "night": "#120D1A",
+    "panel": "#1C1526",
+    "seaGlow": "#3A2D55",
+    "seaDeep": "#0B0812",
+    "wave": "#FFB38A",
+    "shoal": "#7FD6A0",
+    "accent": "#FF9A5C",
+    "accentHi": "#FFC59A",
+    "favor": "#7FE0FF",
+    "text": "#F2ECFF"
+   }
+  },
+  "balanceKnobs": {
+   "matrix": {
+    "prey": 1.35
+   }
+  },
+  "continuity": {
+   "mode": "legend"
+  }
+ }
+}

@@ -10,11 +10,12 @@ export * from './validate.js';
 
 export const PACKS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'packs');
 
-export function loadPack(id: string): WorldPack {
-  const file = join(PACKS_DIR, id, 'pack.json');
-  if (!existsSync(file)) throw new Error(`world pack not found: ${id}`);
+/** 팩 id(packs/<id>/pack.json) 또는 pack.json 경로로 읽고 검증한다 */
+export function loadPack(idOrPath: string): WorldPack {
+  const file = idOrPath.endsWith('.json') ? idOrPath : join(PACKS_DIR, idOrPath, 'pack.json');
+  if (!existsSync(file)) throw new Error(`world pack not found: ${idOrPath}`);
   const v = validatePack(JSON.parse(readFileSync(file, 'utf8')));
-  if (!v.ok) throw new Error(`invalid world pack ${id}:\n- ${v.errors.join('\n- ')}`);
+  if (!v.ok) throw new Error(`invalid world pack ${idOrPath}:\n- ${v.errors.join('\n- ')}`);
   return v.pack;
 }
 
@@ -29,3 +30,4 @@ export function skinNames(pack: WorldPack): SkinNames {
 export function factionName(pack: WorldPack, f: FactionId): string {
   return pack.factions.find((x) => x.archetype === f)?.name ?? f;
 }
+export * from './generator.js';
