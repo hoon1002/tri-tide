@@ -1,0 +1,12 @@
+{
+  "current": "live-001",
+  "seasons": [
+    {
+      "id": "live-001",
+      "packName": "삼분 군도",
+      "status": "running",
+      "episodes": 0,
+      "turns": 0
+    }
+  ]
+}

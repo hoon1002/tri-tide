@@ -1,0 +1,37 @@
+[
+  {
+    "n": 0,
+    "title": "프롤로그 · 세 개의 조류",
+    "fromTurn": 0,
+    "toTurn": 0,
+    "publishedAt": "2026-12-10T09:54:12.952Z",
+    "mode": "mock",
+    "recap": [],
+    "highlights": [],
+    "teaser": [
+      "세 세력이 열여덟 개의 섬을 두고 다투는 군도. 철갑 맹약은 칼로, 황금 상단은 금화로, 안개 수도회는 소문과 바람 기도로 싸운다.",
+      "철갑 맹약, 황금 상단, 안개 수도회. 셋 중 누가 이 시대의 주인이 될까?",
+      "첫 화가 열리기 전에 승자를 예측해 두면, 일찍 맞힌 만큼 점수가 크다."
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 72,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 72,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 72,
+        "islands": 4,
+        "alive": true
+      }
+    ]
+  }
+]
