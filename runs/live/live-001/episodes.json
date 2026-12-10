@@ -33,5 +33,53 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 1,
+    "title": "안개목에 안개 깃발",
+    "fromTurn": 1,
+    "toTurn": 2,
+    "publishedAt": "2026-12-10T12:41:45.263Z",
+    "mode": "mock",
+    "recap": [],
+    "highlights": [
+      {
+        "turn": 1,
+        "headline": "안개목에 안개 깃발",
+        "line": "안개목의 촌장들이 안개 수도회에게 열쇠를 바쳤다.",
+        "highlight": 4
+      },
+      {
+        "turn": 2,
+        "headline": "항로 위의 조우",
+        "line": "안개 속 조우, 먼저 활을 쏜 쪽이 살아남았다.",
+        "highlight": 4
+      }
+    ],
+    "teaser": [
+      "철갑 맹약의 함대와 불배가 붉은산호섬으로 향하고 있다. 다음 계절에 닿는다. 황금 상단은 막아 낼 수 있을까?",
+      "철갑 맹약의 함대가 주인 없는 굴껍질섬을 노린다.",
+      "황금 상단의 함대가 주인 없는 해초숲을 노린다."
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 79,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 78,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 87,
+        "islands": 5,
+        "alive": true
+      }
+    ]
   }
 ]
