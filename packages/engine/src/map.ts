@@ -250,7 +250,7 @@ export function buildMap(rng: Rng, cfg: Config, pts: Pt[], edges: [number, numbe
   for (const isl of islands) {
     if (isl.kind === 'capital') isl.buildings = ['port', 'market'];
     else if (isl.kind !== 'reef') isl.buildings = [isl.kind as Exclude<IslandKind, 'capital' | 'reef'>];
-    isl.defense = (isl.kind === 'capital' ? 1 : 0) + (isl.kind === 'reef' ? 1 : 0) + isl.buildings.filter((b) => b === 'fortress').length;
+    isl.defense = (isl.kind === 'capital' ? cfg.start.capitalDefense : 0) + (isl.kind === 'reef' ? 1 : 0) + isl.buildings.filter((b) => b === 'fortress').length;
     isl.garrison =
       isl.kind === 'capital' ? cfg.start.capitalGarrison : isl.owner ? cfg.start.garrison : rng.int(cfg.start.neutralGarrison[0], cfg.start.neutralGarrison[1]);
   }

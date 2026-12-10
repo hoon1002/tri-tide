@@ -1,5 +1,6 @@
 import type { Action, Config, Decision, FactionId, FactionReport, FleetView, IslandView, Letter, Rng, SecretGoal } from '@tri-tide/engine';
 import { FACTIONS, matrix, mercCost, recruitCost, windRelation } from '@tri-tide/engine';
+import { josa } from './josa.js';
 
 export type Personality = 'aggressive' | 'schemer' | 'turtle';
 export const PERSONALITIES: Personality[] = ['aggressive', 'schemer', 'turtle'];
@@ -10,6 +11,8 @@ export interface AgentContext {
   personality: Personality;
   /** 세력 표시 이름 (서신 문구용, 월드팩) */
   names: Record<FactionId, string>;
+  /** 섬/건물 종류 표시 이름 (월드팩 islandKindLabels) */
+  kindLabels?: Record<string, string>;
   advice?: AdvisorOutput[];
 }
 
@@ -35,9 +38,9 @@ interface Candidate {
 }
 
 const P = {
-  aggressive: { attackAt: 1.0, recruit: 1.3, spy: 0.5, diplo: 0.7, build: 0.6, betray: 0.6 },
-  schemer: { attackAt: 1.2, recruit: 0.9, spy: 1.5, diplo: 1.4, build: 0.8, betray: 1.0 },
-  turtle: { attackAt: 1.4, recruit: 1.0, spy: 0.7, diplo: 1.0, build: 1.5, betray: 0.3 },
+  aggressive: { attackAt: 1.0, recruit: 1.3, spy: 0.35, diplo: 0.7, build: 0.6, betray: 0.6 },
+  schemer: { attackAt: 1.2, recruit: 0.9, spy: 1.0, diplo: 1.4, build: 0.8, betray: 1.0 },
+  turtle: { attackAt: 1.4, recruit: 1.0, spy: 0.5, diplo: 1.0, build: 1.5, betray: 0.3 },
 } as const;
 
 // ---------- 보고서 해석 도우미 ----------
@@ -126,6 +129,7 @@ function islandValue(isl: IslandView): number {
 }
 
 const pickText = (rng: Rng, xs: string[]) => rng.pick(xs);
+const TREATY_KO: Record<string, string> = { alliance: '동맹', nonaggression: '불가침', trade: '통상', ceasefire: '휴전' };
 
 // ---------- 후보 행동 생성 ----------
 
@@ -235,7 +239,7 @@ export function generateCandidates(v: View, ctx: AgentContext, bias: Partial<Rec
     ];
     for (const [k, w] of opts) {
       if (k !== 'fortress' && b.includes(k as never)) continue;
-      add({ type: 'BUILD', island: isl.id, kind: k as 'farmland' }, 0.55 * w * P0.build, 'build', `${isl.name}에 ${k} 건설`);
+      add({ type: 'BUILD', island: isl.id, kind: k as 'farmland' }, 0.55 * w * P0.build, 'build', `${isl.name}에 ${ctx.kindLabels?.[k] ?? k} 건설`);
     }
   }
   // 불배
@@ -251,7 +255,8 @@ export function generateCandidates(v: View, ctx: AgentContext, bias: Partial<Rec
   const spyTarget = enemies.slice().sort((a, b) => r.islandCounts[b] - r.islandCounts[a] + (v.atPeace(a) ? 3 : 0) - (v.atPeace(b) ? 3 : 0))[0];
   if (spyTarget) {
     const gens = r.otherCharacters.filter((c) => c.faction === spyTarget && c.role !== 'lord');
-    const weak = gens.slice().sort((a, b) => b.stats.ambition - b.stats.integrity - (a.stats.ambition - a.stats.integrity))[0];
+    // 야망이 의리보다 큰 인물만 흔들 가치가 있다
+    const weak = gens.filter((c) => c.stats.ambition - c.stats.integrity >= 2).sort((a, b) => b.stats.ambition - b.stats.integrity - (a.stats.ambition - a.stats.integrity))[0];
     const cost = cfg.espionage.cost;
     const sig = me === 'trust' ? 1.5 : me === 'wealth' ? 1.2 : 0.8;
     if (weak && res.influence >= cost.SOW_DISCORD.influence + 10)
@@ -282,7 +287,7 @@ export function generateCandidates(v: View, ctx: AgentContext, bias: Partial<Rec
         const bearing = ef.at === route.a ? route.bearing : (route.bearing + 180) % 360;
         const dir = Math.round(((bearing + 180) % 360) / 60) % 6;
         const sc = 2.5 + ef.strength / 20;
-        if (!bestDir || sc > bestDir.score) bestDir = { dir, score: sc, why: `${v.island(to).name}을 노리는 불배를 역풍으로 막는다` };
+        if (!bestDir || sc > bestDir.score) bestDir = { dir, score: sc, why: `${v.island(to).name}을(를) 노리는 불배를 역풍으로 막는다` };
       }
     }
     // 내 공격/화공에 순풍을
@@ -308,7 +313,7 @@ export function generateCandidates(v: View, ctx: AgentContext, bias: Partial<Rec
     const best = r.freeTalents.slice().sort((a, b) => sumStats(b) - sumStats(a))[0]!;
     const cost = Math.round(cfg.characters.talentCostBase + cfg.characters.talentCostPerStat * (best.stats.might + best.stats.wit + best.stats.charm + best.stats.integrity));
     const officers = r.ownCharacters.filter((c) => c.role !== 'lord').length;
-    if (res.influence >= cost + 15 && officers < 8) add({ type: 'RECRUIT_TALENT', character: best.id }, 0.9 * (officers < 4 ? 1.8 : 1), 'talent', `재야의 ${best.name}을 등용`);
+    if (res.influence >= cost + 15 && officers < 8) add({ type: 'RECRUIT_TALENT', character: best.id }, 0.9 * (officers < 4 ? 1.8 : 1), 'talent', `재야의 ${best.name}을(를) 등용`);
   }
 
   // --- 임명: 불안한 사령관 교체, 빈 함대 배치 ---
@@ -320,7 +325,7 @@ export function generateCandidates(v: View, ctx: AgentContext, bias: Partial<Rec
   }
   const idleGen = r.ownCharacters.find((c) => c.role === 'general' && !c.post);
   const ungoverned = front.find((i) => i.kind !== 'capital');
-  if (idleGen && ungoverned && !restless.length) add({ type: 'APPOINT', character: idleGen.id, post: 'governor', island: ungoverned.id }, 0.5, 'appoint', `${idleGen.name}을 ${ungoverned.name} 총독으로`);
+  if (idleGen && ungoverned && !restless.length) add({ type: 'APPOINT', character: idleGen.id, post: 'governor', island: ungoverned.id }, 0.5, 'appoint', `${idleGen.name}을(를) ${ungoverned.name} 총독으로`);
 
   return out;
 }
@@ -351,7 +356,7 @@ function diplomacyCandidates(v: View, ctx: AgentContext): { cands: Candidate[]; 
     if (p.kind === 'ceasefire') accept = trust > -60;
     if (!accept) continue;
     const kind = p.kind === 'alliance' ? 'PROPOSE_ALLIANCE' : p.kind === 'nonaggression' ? 'NONAGGRESSION' : p.kind === 'trade' ? 'TRADE' : 'CEASEFIRE';
-    cands.push({ action: { type: 'DIPLOMACY', to: o, kind, text: '', secret: false }, score: 1.8 * P0.diplo, tag: 'diplo', why: `${names[o]}의 ${p.kind} 제안 수락` });
+    cands.push({ action: { type: 'DIPLOMACY', to: o, kind, text: '', secret: false }, score: 1.8 * P0.diplo, tag: 'diplo', why: `${names[o]}의 ${TREATY_KO[p.kind]} 제안 수락` });
   }
   // 2:1 연합: 선두를 견제하기 위해 제3세력과 손잡기
   if (alive.length === 2 && leader !== me) {
@@ -375,7 +380,7 @@ function diplomacyCandidates(v: View, ctx: AgentContext): { cands: Candidate[]; 
         cands.push({ action: { type: 'DIPLOMACY', to: o, kind: 'NONAGGRESSION', text: '', secret: false }, score: 0.7 * P0.diplo, tag: 'diplo', why: `${names[o]}에 불가침 제안` });
     }
     if (!v.treaty(o, 'trade') && r.myTrust[o] > -20 && rng.chance(ctx.personality === 'turtle' ? 0.25 : 0.1))
-      cands.push({ action: { type: 'DIPLOMACY', to: o, kind: 'TRADE', text: '', secret: false }, score: 0.6 * P0.diplo, tag: 'diplo', why: `${names[o]}와 통상` });
+      cands.push({ action: { type: 'DIPLOMACY', to: o, kind: 'TRADE', text: '', secret: false }, score: 0.6 * P0.diplo, tag: 'diplo', why: `${names[o]}와(과) 통상` });
   }
   // 동맹이 너무 강해지면 조약 파기 (배신)
   for (const o of alive) {
@@ -384,7 +389,7 @@ function diplomacyCandidates(v: View, ctx: AgentContext): { cands: Candidate[]; 
     const lonely = alive.length === 1;
     if ((tooStrong || lonely) && rng.chance(0.35 * P0.betray)) {
       const secret = ctx.personality === 'schemer' && rng.chance(0.6);
-      cands.push({ action: { type: 'DIPLOMACY', to: o, kind: 'BREAK_TREATY', text: '', secret }, score: 1.6 * P0.betray, tag: 'betray', why: `커져 버린 ${names[o]}와의 조약을 거둔다${secret ? ' (은밀히)' : ''}` });
+      cands.push({ action: { type: 'DIPLOMACY', to: o, kind: 'BREAK_TREATY', text: '', secret }, score: 1.6 * P0.betray, tag: 'betray', why: `커져 버린 ${names[o]}와(과)의 조약을 거둔다${secret ? ' (은밀히)' : ''}` });
     }
   }
   // 수세에 몰리면 휴전
@@ -453,7 +458,7 @@ export function heuristicLord(report: FactionReport, ctx: AgentContext): LordOut
   }
   const thought = composeThought(report, ctx, chosen);
   const hidden = chosen.map((c) => c.why).join(' / ') || '관망한다';
-  return { decision: { actions: chosen.map((c) => c.action), letters: dip.letters }, thought, hiddenThought: `[${ctx.personality}] ${hidden}` };
+  return { decision: { actions: chosen.map((c) => c.action), letters: dip.letters }, thought, hiddenThought: josa(`[${ctx.personality}] ${hidden}`) };
 }
 
 function roughCost(a: Action, cfg: Config, r: FactionReport): { gold: number; influence: number } {
@@ -482,7 +487,7 @@ function composeThought(r: FactionReport, ctx: AgentContext, chosen: Candidate[]
   const lead = leader === r.faction ? '바다의 주도권은 우리 손에 있다.' : `${ctx.names[leader]}이(가) 가장 크다.`;
   const main = chosen[0]?.why ?? '지금은 숨을 고른다';
   const tone = { aggressive: '망설임은 패배다.', schemer: '칼보다 말이 먼저다.', turtle: '성벽이 곧 미래다.' }[ctx.personality];
-  return `${lead} ${main}. ${tone}`;
+  return josa(`${lead} ${main}. ${tone}`);
 }
 
 // ---------- 모사 ----------
@@ -525,7 +530,7 @@ export function heuristicAdvisor(
     picks.push(c);
   }
   const distorted = (AGENDA[self.secretGoal] && ctx.rng.chance(0.45)) || false;
-  const rationale = picks.length ? picks.map((p) => p.why).join('. 그리고 ') + '.' : '지금은 움직일 때가 아닙니다.';
+  const rationale = josa(picks.length ? picks.map((p) => p.why).join('. 그리고 ') + '.' : '지금은 움직일 때가 아닙니다.');
   return {
     agentId: self.id,
     name: self.name,

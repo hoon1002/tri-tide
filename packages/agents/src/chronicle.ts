@@ -1,6 +1,7 @@
 import type { Chronicle, FactionId, GameEvent, GameState, Rng } from '@tri-tide/engine';
 import type { WorldPack } from '@tri-tide/worldpacks';
 import { factionName } from '@tri-tide/worldpacks';
+import { josa } from './josa.js';
 
 /** 이벤트 → (템플릿 키, 하이라이트 점수, 짧은 헤드라인) */
 function classify(e: GameEvent, s: GameState): { key: string; score: number; head: (n: Names) => string } | null {
@@ -15,7 +16,7 @@ function classify(e: GameEvent, s: GameState): { key: string; score: number; hea
     case 'CAPTURE':
       return d.capital
         ? { key: 'CAPITAL_FALL', score: 9, head: (n) => `수도 ${n.i(e.island)} 함락` }
-        : { key: 'CAPTURE', score: 5, head: (n) => `${n.i(e.island)}에 ${n.short(e.actor)} 깃발` };
+        : { key: e.target ? 'CAPTURE' : 'CAPTURE_NEUTRAL', score: e.target ? 5 : 4, head: (n) => `${n.i(e.island)}에 ${n.short(e.actor)} 깃발` };
     case 'LORD_DIED':
       return { key: 'LORD_DIED', score: 9, head: (n) => `${n.c(e.character)} 서거` };
     case 'ESPIONAGE':
@@ -29,7 +30,7 @@ function classify(e: GameEvent, s: GameState): { key: string; score: number; hea
     case 'TREATY_VIOLATED':
       return { key: 'TREATY_VIOLATED', score: 8, head: (n) => `${n.short(e.actor)}, 맹약을 깨다` };
     case 'FIRE_ATTACK':
-      return { key: 'FIRE_ATTACK', score: 7, head: (n) => `${n.i(e.island)}의 불바다` };
+      return { key: 'FIRE_ATTACK', score: (e.value ?? 0) >= 30 ? 7 : 6, head: (n) => `${n.i(e.island)}의 불바다` };
     case 'SUCCESSION':
       return { key: 'SUCCESSION', score: 7, head: (n) => `${n.short(e.target)}의 새 군주` };
     case 'PRAY_WIND':
@@ -80,14 +81,16 @@ interface Names {
 
 function fill(tpl: string, e: GameEvent | null, n: Names, pack: WorldPack, s: GameState): string {
   const dir = e?.type === 'WIND_SHIFT' ? e.value : e?.type === 'PRAY_WIND' ? e.value : undefined;
-  return tpl
+  return josa(
+    tpl
     .replaceAll('{actor}', n.f(e?.actor))
     .replaceAll('{target}', n.f(e?.target))
     .replaceAll('{island}', n.i(e?.island))
     .replaceAll('{character}', n.c(e?.character))
     .replaceAll('{value}', String(e?.value ?? ''))
     .replaceAll('{direction}', dir !== undefined ? (pack.environment.directionLabels[dir] ?? '') : '')
-    .replaceAll('{season}', pack.calendar.seasonNames[(s.turn - 1) % 4] ?? '');
+    .replaceAll('{season}', pack.calendar.seasonNames[(s.turn - 1) % 4] ?? ''),
+  );
 }
 
 /** mock 사관: 엔진 이벤트에서 가장 극적인 것을 골라 월드팩 문구로 쓴다 */
@@ -107,15 +110,15 @@ export function mockChronicle(s: GameState, events: GameEvent[], pack: WorldPack
     return { headline: '고요한 바다', line: fill(tpl, null, n, pack, s), highlight: 0, tags: ['quiet'] };
   }
   const top = ranked[0]!;
-  const tpl = rng.pick(pack.eventTexts[top.c.key] ?? pack.eventTexts[top.e.type] ?? ['{actor}이(가) 움직였다.']);
+  const tpl = rng.pick(pack.eventTexts[top.c.key] ?? pack.eventTexts[top.e.type] ?? pack.eventTexts.CAPTURE ?? ['{actor}이(가) 움직였다.']);
   let line = fill(tpl, top.e, n, pack, s);
   const second = ranked.find((x) => x !== top && x.c.score >= 4 && x.c.key !== top.c.key);
   if (second) {
-    const t2 = rng.pick(pack.eventTexts[second.c.key] ?? ['']);
+    const t2 = rng.pick(pack.eventTexts[second.c.key] ?? pack.eventTexts[second.e.type] ?? ['']);
     if (t2) line += ' ' + fill(t2, second.e, n, pack, s);
   }
   const bonus = ranked.filter((x) => x.c.score >= 5).length >= 3 ? 1 : 0;
-  const headline = top.c.head(n).slice(0, 30);
+  const headline = josa(top.c.head(n)).slice(0, 30);
   const tags = [...new Set(ranked.slice(0, 4).map((x) => x.c.key.toLowerCase()))];
   return { headline, line, highlight: Math.min(10, top.c.score + bonus), tags };
 }

@@ -63,8 +63,9 @@ export function loyaltyDrift(s: GameState): void {
 export function defectChance(s: GameState, c: Character): number {
   if (!c.offer || c.loyalty >= s.config.loyalty.defectThreshold) return 0;
   const st = c.stats;
+  const L = s.config.loyalty;
   return clamp(
-    0.08 + 0.04 * (st.ambition - 5) - 0.05 * (st.integrity - 5) + (s.config.loyalty.defectThreshold - c.loyalty) / 80 + 0.25 * c.offer.strength,
+    L.defectBase + 0.04 * (st.ambition - 5) - 0.05 * (st.integrity - 5) + (L.defectThreshold - c.loyalty) / 80 + L.defectOfferWeight * c.offer.strength,
     0.02,
     0.85,
   );
@@ -117,7 +118,7 @@ export function betrayalPhase(s: GameState, rng: Rng, events: GameEvent[]): void
       }
     }
     c.faction = to;
-    c.loyalty = 50;
+    c.loyalty = 55;
     c.offer = null;
     c.joinedTurn = s.turn;
     if (c.role === 'advisor' && s.characters.filter((x) => x.alive && x.faction === to && x.role === 'advisor').length > 2) c.role = 'general';

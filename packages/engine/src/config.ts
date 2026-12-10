@@ -9,14 +9,14 @@ export const DEFAULT_CONFIG = {
   matrix: { prey: 1.3, neutral: 1.0, predator: 0.77 },
   fog: { observeHops: 1, strengthNoise: 0.35, falseRate: 0.15, trustNoise: 0.15, trustFalseRate: 0.05 },
   letters: { perTurn: 3, interceptTrust: 0.2, interceptOther: 0.05 },
-  loyalty: { defectThreshold: 35, governorFlipThreshold: 20 },
+  loyalty: { defectThreshold: 35, governorFlipThreshold: 20, defectBase: 0.04, defectOfferWeight: 0.15 },
   events: { drawChance: 0.5 },
   victory: { hegemonyIslands: 13, hegemonyHoldTurns: 3, concordHoldTurns: 10, endgameTurns: 20 },
   budget: { usdPerSeason: 8, warnAt: 0.8 },
   models: { lord: 'claude-sonnet-5-5', advisor: 'claude-haiku-5-5', chronicler: 'claude-sonnet-5-5' },
 
   // ---- 이하 SPEC에 수치가 없는 구현 세부 ----
-  start: { gold: 100, supplies: 100, influence: 50, fleetStrength: 30, fleetsPerFaction: 2, capitalGarrison: 20, garrison: 10, neutralGarrison: [8, 16] as [number, number] },
+  start: { gold: 100, supplies: 100, influence: 50, fleetStrength: 30, fleetsPerFaction: 2, capitalGarrison: 50, capitalDefense: 2, garrison: 20, neutralGarrison: [12, 20] as [number, number] },
   economy: {
     islandGold: 1, islandSupplies: 2,
     farmland: 6, market: 6, shrine: 4, port: 2,
@@ -32,20 +32,20 @@ export const DEFAULT_CONFIG = {
   },
   combat: {
     decisive: 1.15, repel: 0.9, noise: 0.15, fortressBonus: 0.25,
-    lossBase: 0.35, plunderGold: 25, garrisonOnCapture: 0.25,
+    lossBase: 0.35, plunderGold: 35, garrisonOnCapture: 0.25,
     fireBase: 18, firePerShip: 12, lordDeathOnCapitalFall: 0.35,
   },
   espionage: {
     cost: {
       SCOUT: { gold: 10, influence: 0 },
       SPREAD_RUMOR: { gold: 0, influence: 10 },
-      SOW_DISCORD: { gold: 0, influence: 15 },
+      SOW_DISCORD: { gold: 0, influence: 20 },
       BRIBE: { gold: 30, influence: 0 },
       ASSASSINATE: { gold: 40, influence: 20 },
     },
     base: { SCOUT: 0.7, SPREAD_RUMOR: 0.6, SOW_DISCORD: 0.5, BRIBE: 0.45, ASSASSINATE: 0.1 },
     signatureBonus: 0.2, detectOnFail: 0.6, detectOnSuccess: 0.2, trustDetectBonus: 0.15,
-    discordLoyalty: 15, rumorLoyalty: 8, bribeLoyalty: 20, rumorUnrest: 15,
+    discordLoyalty: 10, rumorLoyalty: 6, bribeLoyalty: 14, rumorUnrest: 15,
   },
   diplomacy: {
     breakTrust: 25, breakCredit: 5, violateTrust: 50, violateCredit: 20, violateOthersTrust: 15,
@@ -55,7 +55,7 @@ export const DEFAULT_CONFIG = {
   characters: {
     loyaltyDrift: 1, starvationLoyalty: 3, defeatLoyalty: 4, victoryLoyalty: 3,
     neglectAfter: 5, neglectLoyalty: 2, talentLoyalty: 40, talentCostBase: 10, talentCostPerStat: 1.2,
-    successionUnrest: 20, offerDecay: 0.5,
+    successionUnrest: 20, offerDecay: 0.4,
   },
   unrest: { decay: 3, starvation: 5, capture: 15, revoltAt: 85 },
 };

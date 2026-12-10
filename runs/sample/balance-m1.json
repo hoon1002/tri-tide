@@ -1,0 +1,135 @@
+{
+  "packId": "archipelago-01",
+  "n": 1000,
+  "seedStart": 1,
+  "seconds": 32.665527827,
+  "report": {
+    "n": 1000,
+    "crashes": 0,
+    "infiniteLoops": 0,
+    "winRate": {
+      "might": 0.327,
+      "wealth": 0.345,
+      "trust": 0.301
+    },
+    "drawRate": 0.027,
+    "endings": {
+      "collapse": 0.223,
+      "hegemony": 0.452,
+      "equilibrium": 0.325
+    },
+    "length": {
+      "median": 88,
+      "mean": 82.118,
+      "p10": 31,
+      "p90": 120
+    },
+    "drama": {
+      "betrayals": 10.333,
+      "defections": 5.137,
+      "allianceChanges": 4.277,
+      "coalition21": 0.861,
+      "fireRate": 0.996,
+      "backfireRate": 0.63,
+      "comeback": 0.321,
+      "assassinationsPerGame": 0.408,
+      "capitalFallsPerGame": 1.143,
+      "prayersPerGame": 4.168
+    },
+    "winRateByPersonality": {
+      "schemer": 0.295,
+      "aggressive": 0.372,
+      "turtle": 0.306
+    }
+  },
+  "targets": [
+    {
+      "name": "crashes",
+      "value": "0",
+      "target": "0",
+      "ok": true
+    },
+    {
+      "name": "infinite loops",
+      "value": "0",
+      "target": "0",
+      "ok": true
+    },
+    {
+      "name": "win rate might",
+      "value": "0.327",
+      "target": "0.28~0.40",
+      "ok": true
+    },
+    {
+      "name": "win rate wealth",
+      "value": "0.345",
+      "target": "0.28~0.40",
+      "ok": true
+    },
+    {
+      "name": "win rate trust",
+      "value": "0.301",
+      "target": "0.28~0.40",
+      "ok": true
+    },
+    {
+      "name": "median length",
+      "value": "88",
+      "target": "60~110",
+      "ok": true
+    },
+    {
+      "name": "betrayals/game",
+      "value": "10.33",
+      "target": ">= 1",
+      "ok": true
+    },
+    {
+      "name": "alliance changes/game",
+      "value": "4.28",
+      "target": ">= 2",
+      "ok": true
+    },
+    {
+      "name": "2:1 coalition rate",
+      "value": "0.861",
+      "target": ">= 0.15",
+      "ok": true
+    },
+    {
+      "name": "comeback rate",
+      "value": "0.321",
+      "target": ">= 0.20",
+      "ok": true
+    },
+    {
+      "name": "fire success rate",
+      "value": "0.996",
+      "target": "(report)",
+      "ok": true
+    },
+    {
+      "name": "backfire rate",
+      "value": "0.630",
+      "target": "(report)",
+      "ok": true
+    }
+  ],
+  "definitions": {
+    "betrayals": "게임당 평균 (인물 이탈 BETRAYAL + 조약 위반 TREATY_VIOLATED + 조약 파기 TREATY_BROKEN)",
+    "defections": "게임당 평균 인물 이탈(BETRAYAL) 수",
+    "allianceChanges": "게임당 평균, 매 턴 {동맹, 불가침} 쌍 집합의 대칭차 크기 합",
+    "coalition21": "섬 수 단독 1위 세력을 제외한 두 세력이 동맹/불가침 상태였던 턴이 1번 이상 있는 게임 비율",
+    "fireRate": "화공 성공(FIRE_ATTACK)이 1번 이상 나온 게임 비율",
+    "backfireRate": "역풍 폭발(BACKFIRE)이 1번 이상 나온 게임 비율",
+    "comeback": "종료 20턴 전 점수 선두 ≠ 종료 시 점수 선두인 게임 비율 (25턴 이상 게임만 분모)",
+    "winRate": "(패권 + 판정승 + 몰락 후 종반전 승리) / 전체 게임. 무승부(대화합, 근소 차 판정)는 별도 집계"
+  },
+  "crashes": [],
+  "factions": [
+    "might",
+    "wealth",
+    "trust"
+  ]
+}

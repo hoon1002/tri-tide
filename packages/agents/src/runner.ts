@@ -70,7 +70,7 @@ export function runSeason(opts: RunOptions): RunResult {
         decisions.push({ agentId: report.lord?.id ?? `${f}-lord`, role: 'lord', faction: f, personality: kind, publicThought: out.thought, actions: out.decision.actions, letters: out.decision.letters });
         continue;
       }
-      const ctx = { rng, config, personality: kind, names };
+      const ctx = { rng, config, personality: kind, names, kindLabels: pack.terrain.islandKindLabels };
       // 모사 회의
       const advice: AdvisorOutput[] = [];
       for (const adv of st.state.characters.filter((c) => c.alive && c.faction === f && c.role === 'advisor').slice(0, 2)) {
