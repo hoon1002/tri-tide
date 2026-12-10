@@ -74,7 +74,14 @@ export function ShareCard({ id, n, kind, onLoaded }: { id: string; n: number; ki
     </div>
   ) : (
     <div className="shc-map shc-noturn">
-      <p>{skin.intro}</p>
+      <ul className="shc-factions">
+        {FACTIONS.map((f) => (
+          <li key={f} style={{ ['--fc' as string]: skin.factions[f].color }}>
+            <b>{skin.factions[f].name}</b>
+            <span>{skin.factions[f].motto}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 

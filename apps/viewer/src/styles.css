@@ -2602,3 +2602,26 @@ button.link {
     transform: none;
   }
 }
+.shc-factions {
+  list-style: none;
+  margin: 0;
+  padding: 0 40px;
+  display: grid;
+  gap: 22px;
+  width: 100%;
+}
+.shc-factions li {
+  border-left: 6px solid var(--fc);
+  padding: 10px 0 10px 24px;
+  display: grid;
+  gap: 6px;
+}
+.shc-factions b {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--parch);
+  font-size: 1.6em;
+}
+.shc-factions span {
+  color: var(--parch-dim);
+}
