@@ -6,7 +6,13 @@ import { FACTIONS, GOAL_KO, ROLE_KO, TREATY_KO, resourceMax } from '../lib/data'
 export function ChroniclePanel({ log, idx, onSeek }: { log: SeasonLog; idx: number; onSeek: (i: number) => void }) {
   const ref = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    ref.current?.querySelector('.now')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // 패널 안에서만 스크롤한다 (scrollIntoView는 바깥 페이지까지 움직여 연재 페이지가 튄다)
+    const el = ref.current?.querySelector<HTMLElement>('.now');
+    let box: HTMLElement | null = ref.current?.parentElement ?? null;
+    while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
+    if (!el || !box || box === document.documentElement || box.classList.contains('live')) return;
+    const top = el.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: Math.max(0, top - box.clientHeight / 2), behavior: 'smooth' });
   }, [idx]);
   const items = log.turns.slice(0, idx + 1).map((t, i) => ({ t, i }));
   return (

@@ -16,12 +16,13 @@ const TABS: [Tab, string][] = [
 ];
 const BASE_MS = 1500;
 
-export function Viewer({ log }: { log: SeasonLog }) {
+/** initialIdx/autoPlay: 연재 페이지가 '이번 화'의 첫 계절부터 자동 재생할 때 쓴다 */
+export function Viewer({ log, initialIdx = 0, autoPlay = false }: { log: SeasonLog; initialIdx?: number; autoPlay?: boolean }) {
   const skin = skinOf(log);
   const n = log.turns.length;
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(Math.max(0, Math.min(log.turns.length - 1, initialIdx)));
   const [prevIdx, setPrevIdx] = useState(-1);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoPlay);
   const [speed, setSpeed] = useState(1);
   const [view, setView] = useState<View>('god');
   const [lens, setLens] = useState<FactionId | null>(null);
@@ -154,7 +155,7 @@ export function Viewer({ log }: { log: SeasonLog }) {
             <span className={`hb-head ${turn.chronicle.highlight >= 7 ? 'great' : ''}`}>{turn.chronicle.headline}</span>
           </div>
           {isl && <IslandCard log={log} idx={idx} id={isl.id} view={view} onClose={() => setIsland(null)} />}
-          {atEnd && <EndingCard log={log} />}
+          {atEnd && log.ending && <EndingCard log={log} />}
         </div>
         <Timeline log={log} skin={skin} idx={idx} playing={playing} speed={speed} onSeek={seek} onTogglePlay={() => setPlaying((p) => (atEnd ? (seek(0), true) : !p))} onSpeed={setSpeed} />
       </div>

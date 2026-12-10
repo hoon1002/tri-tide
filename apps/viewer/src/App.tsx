@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { ChainSeason, SeasonIndexEntry, SeasonLog } from './lib/data';
+import type { ChainSeason, LogSkin, SeasonIndexEntry, SeasonLog } from './lib/data';
 import { skinOf } from './lib/data';
 import { themeOf, themeVars } from './lib/theme';
 import { Archive } from './components/Archive';
 import { Viewer } from './components/Viewer';
 import { Transition } from './components/Transition';
+import { Live } from './components/Live';
+import { ShareCard } from './components/ShareCard';
+import type { CardKind } from './components/ShareCard';
+import { loadLiveIndex } from './lib/live';
 
-type Route = { page: 'archive' } | { page: 'play'; path: string } | { page: 'transition'; n: number };
+type Route = { page: 'live'; id: string | null; n: number | null } | { page: 'card'; id: string; n: number; kind: CardKind } | { page: 'archive' } | { page: 'play'; path: string } | { page: 'transition'; n: number };
 
 function parseHash(): Route {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   if (h.startsWith('play/')) return { page: 'play', path: h.slice(5) };
   if (h === 'archive') return { page: 'archive' };
+  if (h === 'live' || h.startsWith('live/')) {
+    const [id, n] = h.slice(5).split('/');
+    return { page: 'live', id: id || null, n: n ? Number(n) : null };
+  }
+  if (h.startsWith('card/')) {
+    const [id = '', n = '0', kind] = h.slice(5).split('/');
+    return { page: 'card', id, n: Number(n), kind: (['og', 'feed', 'short', 'reel'] as const).find((k) => k === kind) ?? 'og' };
+  }
+  // 첫 화면: 연재 중인 시즌이 있으면 오늘의 이야기
+  if (h === '') return { page: 'live', id: null, n: null };
   if (h.startsWith('transition/')) return { page: 'transition', n: Number(h.slice(11)) };
   return { page: 'play', path: '' };
 }
@@ -32,6 +46,16 @@ export function App() {
   const [label, setLabel] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [liveId, setLiveId] = useState<string | null | undefined>(undefined);
+  const [liveSkin, setLiveSkin] = useState<LogSkin | null>(null);
+
+  useEffect(() => {
+    loadLiveIndex().then((x) => setLiveId(x?.current ?? null));
+  }, []);
+  // 연재가 없는데 첫 화면이면 예전처럼 리플레이로
+  useEffect(() => {
+    if (route.page === 'live' && !route.id && liveId === null) location.hash = '#/play/';
+  }, [route, liveId]);
 
   useEffect(() => {
     const on = () => setRoute(parseHash());
@@ -53,7 +77,7 @@ export function App() {
   const latest = [...chain].reverse().find((s) => s.logPath)?.logPath;
   const wanted = route.page === 'play' ? route.path || latest || seasons.find((s) => s.path.startsWith('sample/'))?.path || seasons[0]?.path || '' : '';
   // 세계마다 앱 전체 색·글꼴이 바뀐다 (재생 중인 로그의 월드팩 visual)
-  const theme = themeOf(route.page === 'play' && log ? skinOf(log) : null);
+  const theme = themeOf(route.page === 'play' && log ? skinOf(log) : route.page === 'live' || route.page === 'card' ? liveSkin : null);
   useEffect(() => {
     if (wanted === FILE_ROUTE && !label.startsWith('file:')) {
       location.hash = '#/play/'; // 새로고침 등으로 파일 내용이 사라진 경우
@@ -87,6 +111,13 @@ export function App() {
       })
       .catch((e: Error) => setError(`${file.name}: ${e.message}`));
   }, []);
+
+  if (route.page === 'card')
+    return (
+      <div className={`card-root theme-${theme.theme}`} style={themeVars(theme)}>
+        <ShareCard id={route.id} n={route.n} kind={route.kind} onLoaded={setLiveSkin} />
+      </div>
+    );
 
   return (
     <div
@@ -132,13 +163,26 @@ export function App() {
             로그 열기
             <input type="file" accept=".json,application/json" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
           </label>
+          {liveId && (
+            <a className={`nav live-nav ${route.page === 'live' ? 'on' : ''}`} href="#/live">
+              오늘의 이야기
+            </a>
+          )}
           <a className={`nav ${route.page === 'archive' ? 'on' : ''}`} href="#/archive">
             시즌 아카이브
           </a>
         </div>
       </header>
       {error && <div className="error">불러오지 못했다: {error}</div>}
-      {route.page === 'transition' ? (
+      {route.page === 'live' ? (
+        route.id || liveId ? (
+          <Live key={`${route.id ?? liveId}-${route.n ?? ''}`} id={route.id ?? liveId!} episode={route.n} onLoaded={setLiveSkin} />
+        ) : (
+          <div className="empty-state">
+            <p>연재를 찾는 중…</p>
+          </div>
+        )
+      ) : route.page === 'transition' ? (
         <Transition chain={chain} number={route.n} onPlay={(p) => (location.hash = `#/play/${p}`)} />
       ) : route.page === 'archive' ? (
         <Archive seasons={seasons} chain={chain} onOpen={(p) => (location.hash = `#/play/${p}`)} />

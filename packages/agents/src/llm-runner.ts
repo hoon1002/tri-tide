@@ -1,4 +1,4 @@
-import type { Character, DecisionRecord, FactionId, GameEvent, GameState, Letter, SeasonLog, TurnRecord } from '@tri-tide/engine';
+import type { Character, Config, DecisionRecord, FactionId, GameEvent, GameState, Letter, SeasonLog, TurnRecord } from '@tri-tide/engine';
 import { FACTIONS, GameTracker, Rng, beginTurn, compactState, createGame, hashSeed, resolveTurn } from '@tri-tide/engine';
 import type { WorldPack } from '@tri-tide/worldpacks';
 import { factionName, skinNames } from '@tri-tide/worldpacks';
@@ -108,173 +108,15 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
   /** 군주가 계절을 넘어 이어 가는 맥락: 자기 계획, 지난 발언, 지난 결과 */
   const carry: Partial<Record<FactionId, LordCarry>> = {};
 
+  const ctx: LlmTurnContext = { pack, seed, config, client, settings, guard, stats, personalities, names, chronSystem, carry, say };
   while (!s.ending) {
     if (s.turn >= hardCap) throw new Error(`infinite loop guard: turn ${s.turn}`);
-    const st = beginTurn(s);
-    const t = st.state.turn;
-    const before = { ...guard.total };
-    const useLlm = () => !guard.exhausted;
-    if (!useLlm() && switchedAt === null) switchedAt = t;
-
-    const alive = FACTIONS.filter((f) => st.reports[f] && st.state.factions[f].alive);
-    const ctxOf = (f: FactionId, salt: string): AgentContext => ({
-      rng: new Rng(hashSeed(seed, t, f, salt)),
-      config,
-      personality: personalities[f] as Personality,
-      names,
-      kindLabels: pack.terrain.islandKindLabels,
-    });
-
-    // ---- 1. 모사 회의 (전 세력 병렬) ----
-    const advisorJobs = alive.flatMap((f) =>
-      st.state.characters
-        .filter((c) => c.alive && c.faction === f && c.role === 'advisor')
-        .slice(0, 2)
-        .map((adv) => ({ f, adv })),
-    );
-    const advisorResults = await Promise.all(
-      advisorJobs.map(async ({ f, adv }) => {
-        const report = st.reports[f]!;
-        const heur = () => heuristicAdvisor(report, { ...ctxOf(f, 'advisor'), rng: new Rng(hashSeed(seed, t, adv.id, 'advisor')) }, { id: adv.id, name: adv.name, secretGoal: adv.secretGoal, wit: adv.stats.wit });
-        if (!useLlm()) {
-          stats.budgetSkipped++;
-          return { f, out: heur(), fallback: true };
-        }
-        const r = await callStructured<AdvisorLlmOutput>({
-          client,
-          guard,
-          turn: t,
-          role: settings.roles.advisor,
-          system: advisorSystem(pack, config, f, persona(adv)),
-          user: advisorUser(pack, config, report, adv.memory, carry[f]?.outcome),
-          tool: ADVISOR_TOOL,
-          schema: AdvisorOutputSchema,
-          prepare: (i) => ({ ...i, recommendation: normalizeActions(i.recommendation) }),
-        });
-        track(stats.roles.advisor, r);
-        if (!r.value) return { f, out: heur(), fallback: true };
-        const out: AdvisorOutput = { agentId: adv.id, name: adv.name, ...r.value };
-        return { f, out, fallback: false };
-      }),
-    );
-
-    // ---- 2. 군주 결정 (병렬, 모사의 hiddenAgenda는 넘기지 않는다) ----
-    const lordResults = await Promise.all(
-      alive.map(async (f) => {
-        const report = st.reports[f]!;
-        const advice = advisorResults.filter((a) => a.f === f).map((a) => a.out);
-        const heur = () => heuristicLord(report, { ...ctxOf(f, 'agent'), advice: advice.map(({ hiddenAgenda: _h, ...rest }) => rest) });
-        const lordChar = st.state.characters.find((c) => c.id === report.lord?.id);
-        if (!useLlm() || !lordChar) {
-          if (!useLlm()) stats.budgetSkipped++;
-          const h = heur();
-          return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, plan: undefined as string | undefined, fallback: true };
-        }
-        const r = await callStructured<LordLlmOutput>({
-          client,
-          guard,
-          turn: t,
-          role: settings.roles.lord,
-          system: lordSystem(pack, config, f, { ...persona(lordChar), temperament: personalities[f] }),
-          user: lordUser(pack, config, report, advice.map(plainAdvice), carry[f]),
-          tool: LORD_TOOL,
-          schema: LordOutputSchema,
-          prepare: (i) => ({ ...i, actions: normalizeActions(i.actions) }),
-        });
-        track(stats.roles.lord, r);
-        if (!r.value) {
-          const h = heur();
-          return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, plan: carry[f]?.plan, fallback: true };
-        }
-        return { f, actions: r.value.actions, letters: r.value.letters as Letter[], thought: r.value.thought, hidden: r.value.hiddenThought, plan: r.value.plan, fallback: false };
-      }),
-    );
-
-    // ---- 3. 엔진 해결 (엔진이 행동 유효성을 한 번 더 검사하고, 무효는 INVALID_ORDER로 남긴다) ----
-    const raw: Partial<Record<FactionId, { actions: unknown[]; letters: Letter[] }>> = {};
-    const decisions: DecisionRecord[] = [];
-    for (const a of advisorResults) {
-      decisions.push({ agentId: a.out.agentId, role: 'advisor', faction: a.f, publicThought: a.out.rationale, hiddenAgenda: a.out.hiddenAgenda, actions: a.out.recommendation, ...(a.fallback ? { fallback: true } : {}) });
-    }
-    for (const l of lordResults) {
-      raw[l.f] = { actions: l.actions, letters: l.letters };
-      const report = st.reports[l.f]!;
-      decisions.push({
-        agentId: report.lord?.id ?? `${l.f}-lord`,
-        role: 'lord',
-        faction: l.f,
-        personality: personalities[l.f],
-        publicThought: l.thought,
-        hiddenThought: l.hidden,
-        ...(l.plan ? { plan: l.plan } : {}),
-        actions: l.actions,
-        letters: l.letters,
-        ...(l.fallback ? { fallback: true } : {}),
-      });
-    }
-    const res = resolveTurn(st.state, raw);
-    s = res.state;
-    const events = [...st.events, ...res.events];
-    tracker.observe(s, events);
-    for (const l of lordResults) carry[l.f] = { plan: l.plan, thought: l.thought, outcome: outcomeLines(s, events, pack, l.f, new Rng(hashSeed(seed, t, l.f, 'outcome'))) };
-
-    // ---- 4. 사관 ----
-    const chronRng = new Rng(hashSeed(seed, t, 'chronicle'));
-    let chronicle = mockChronicle(s, events, pack, chronRng);
-    const year = Math.floor((t - 1) / config.turnsPerYear) + 1;
-    const seasonName = pack.calendar.seasonNames[(t - 1) % 4]!;
-    if (useLlm()) {
-      const digest = eventDigest(s, events, pack, new Rng(hashSeed(seed, t, 'digest')));
-      const thoughts = lordResults.map((l) => ({ who: names[l.f], thought: l.thought }));
-      const r = await callStructured({
-        client,
-        guard,
-        turn: t,
-        role: settings.roles.chronicler,
-        system: chronSystem,
-        user: chroniclerUser(pack, t, year, seasonName, digest, thoughts, turns.slice(-3).map((x) => ({ turn: x.turn, headline: x.chronicle.headline, line: x.chronicle.line }))),
-        tool: CHRONICLE_TOOL,
-        schema: ChroniclerOutputSchema,
-      });
-      track(stats.roles.chronicler, r);
-      if (r.value) chronicle = r.value;
-    } else stats.budgetSkipped++;
-
-    const record: TurnRecord = {
-      turn: t,
-      year,
-      seasonName,
-      wind: s.wind,
-      state: compactState(s, st),
-      events,
-      decisions,
-      letters: res.letters.map((l) => ({ ...l })),
-      chronicle,
-    };
-    turns.push(record);
-
-    // ---- 5. 10턴마다 장 요약 ----
-    if (t % 10 === 0 && useLlm()) {
-      const from = t - 9;
-      const entries = turns.filter((x) => x.turn >= from).map((x) => ({ turn: x.turn, ...x.chronicle }));
-      const r = await callStructured({
-        client,
-        guard,
-        turn: t,
-        role: settings.roles.chronicler,
-        system: chronSystem,
-        user: chapterUser(from, t, entries),
-        tool: CHAPTER_TOOL,
-        schema: ChapterOutputSchema,
-      });
-      track(stats.roles.chapter, r);
-      if (r.value) record.chapter = { ...r.value, fromTurn: from, toTurn: t };
-    }
-
-    const delta = { tokensIn: guard.total.tokensIn - before.tokensIn, tokensOut: guard.total.tokensOut - before.tokensOut, usd: guard.total.usd - before.usd };
-    if (delta.tokensIn > 0) record.usage = { ...delta, usd: round4(delta.usd) };
-    say(`T${t} $${delta.usd.toFixed(4)} (누적 $${guard.total.usd.toFixed(4)}) · ${chronicle.headline}`);
-    if (guard.exhausted && switchedAt === null && !s.ending) switchedAt = t + 1;
+    if (guard.exhausted && switchedAt === null) switchedAt = s.turn + 1;
+    const r = await llmTurn(ctx, s, turns);
+    s = r.state;
+    tracker.observe(s, r.events);
+    turns.push(r.record);
+    if (guard.exhausted && switchedAt === null && !s.ending) switchedAt = r.record.turn + 1;
   }
   tracker.finish(s.ending);
 
@@ -297,6 +139,193 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
     stats: stats as unknown as Record<string, unknown>,
   };
   return { log, final: s, stats };
+}
+
+export interface LlmTurnContext {
+  pack: WorldPack;
+  seed: number;
+  config: Config;
+  client: LlmClient;
+  settings: LlmSettings;
+  guard: BudgetGuard;
+  stats: LlmRunStats;
+  personalities: Record<FactionId, Personality>;
+  names: Record<FactionId, string>;
+  chronSystem: string;
+  /** 군주가 계절을 넘어 이어 가는 맥락. 이 함수가 갱신한다(연재 모드는 체크포인트에 저장). */
+  carry: Partial<Record<FactionId, LordCarry>>;
+  say: (m: string) => void;
+}
+
+/**
+ * LLM으로 한 계절: 모사(세력당 2) 병렬 → 군주 3 병렬 → 엔진 해결 → 사관 (+10턴마다 장 요약).
+ * history는 이전 계절 기록(사관 맥락·장 요약용). runLlmSeason과 연재(live) 모드가 함께 쓴다.
+ */
+export async function llmTurn(ctx: LlmTurnContext, prev: GameState, history: TurnRecord[]): Promise<{ state: GameState; events: GameEvent[]; record: TurnRecord }> {
+  const { pack, seed, config, client, settings, guard, stats, personalities, names, chronSystem, carry, say } = ctx;
+  const st = beginTurn(prev);
+  const t = st.state.turn;
+  const before = { ...guard.total };
+  const useLlm = () => !guard.exhausted;
+
+  const alive = FACTIONS.filter((f) => st.reports[f] && st.state.factions[f].alive);
+  const ctxOf = (f: FactionId, salt: string): AgentContext => ({
+    rng: new Rng(hashSeed(seed, t, f, salt)),
+    config,
+    personality: personalities[f] as Personality,
+    names,
+    kindLabels: pack.terrain.islandKindLabels,
+  });
+
+  // ---- 1. 모사 회의 (전 세력 병렬) ----
+  const advisorJobs = alive.flatMap((f) =>
+    st.state.characters
+      .filter((c) => c.alive && c.faction === f && c.role === 'advisor')
+      .slice(0, 2)
+      .map((adv) => ({ f, adv })),
+  );
+  const advisorResults = await Promise.all(
+    advisorJobs.map(async ({ f, adv }) => {
+      const report = st.reports[f]!;
+      const heur = () => heuristicAdvisor(report, { ...ctxOf(f, 'advisor'), rng: new Rng(hashSeed(seed, t, adv.id, 'advisor')) }, { id: adv.id, name: adv.name, secretGoal: adv.secretGoal, wit: adv.stats.wit });
+      if (!useLlm()) {
+        stats.budgetSkipped++;
+        return { f, out: heur(), fallback: true };
+      }
+      const r = await callStructured<AdvisorLlmOutput>({
+        client,
+        guard,
+        turn: t,
+        role: settings.roles.advisor,
+        system: advisorSystem(pack, config, f, persona(adv)),
+        user: advisorUser(pack, config, report, adv.memory, carry[f]?.outcome),
+        tool: ADVISOR_TOOL,
+        schema: AdvisorOutputSchema,
+        prepare: (i) => ({ ...i, recommendation: normalizeActions(i.recommendation) }),
+      });
+      track(stats.roles.advisor, r);
+      if (!r.value) return { f, out: heur(), fallback: true };
+      const out: AdvisorOutput = { agentId: adv.id, name: adv.name, ...r.value };
+      return { f, out, fallback: false };
+    }),
+  );
+
+  // ---- 2. 군주 결정 (병렬, 모사의 hiddenAgenda는 넘기지 않는다) ----
+  const lordResults = await Promise.all(
+    alive.map(async (f) => {
+      const report = st.reports[f]!;
+      const advice = advisorResults.filter((a) => a.f === f).map((a) => a.out);
+      const heur = () => heuristicLord(report, { ...ctxOf(f, 'agent'), advice: advice.map(({ hiddenAgenda: _h, ...rest }) => rest) });
+      const lordChar = st.state.characters.find((c) => c.id === report.lord?.id);
+      if (!useLlm() || !lordChar) {
+        if (!useLlm()) stats.budgetSkipped++;
+        const h = heur();
+        return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, plan: undefined as string | undefined, fallback: true };
+      }
+      const r = await callStructured<LordLlmOutput>({
+        client,
+        guard,
+        turn: t,
+        role: settings.roles.lord,
+        system: lordSystem(pack, config, f, { ...persona(lordChar), temperament: personalities[f] }),
+        user: lordUser(pack, config, report, advice.map(plainAdvice), carry[f]),
+        tool: LORD_TOOL,
+        schema: LordOutputSchema,
+        prepare: (i) => ({ ...i, actions: normalizeActions(i.actions) }),
+      });
+      track(stats.roles.lord, r);
+      if (!r.value) {
+        const h = heur();
+        return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, plan: carry[f]?.plan, fallback: true };
+      }
+      return { f, actions: r.value.actions, letters: r.value.letters as Letter[], thought: r.value.thought, hidden: r.value.hiddenThought, plan: r.value.plan, fallback: false };
+    }),
+  );
+
+  // ---- 3. 엔진 해결 (엔진이 행동 유효성을 한 번 더 검사하고, 무효는 INVALID_ORDER로 남긴다) ----
+  const raw: Partial<Record<FactionId, { actions: unknown[]; letters: Letter[] }>> = {};
+  const decisions: DecisionRecord[] = [];
+  for (const a of advisorResults) {
+    decisions.push({ agentId: a.out.agentId, role: 'advisor', faction: a.f, publicThought: a.out.rationale, hiddenAgenda: a.out.hiddenAgenda, actions: a.out.recommendation, ...(a.fallback ? { fallback: true } : {}) });
+  }
+  for (const l of lordResults) {
+    raw[l.f] = { actions: l.actions, letters: l.letters };
+    const report = st.reports[l.f]!;
+    decisions.push({
+      agentId: report.lord?.id ?? `${l.f}-lord`,
+      role: 'lord',
+      faction: l.f,
+      personality: personalities[l.f],
+      publicThought: l.thought,
+      hiddenThought: l.hidden,
+      ...(l.plan ? { plan: l.plan } : {}),
+      actions: l.actions,
+      letters: l.letters,
+      ...(l.fallback ? { fallback: true } : {}),
+    });
+  }
+  const res = resolveTurn(st.state, raw);
+  const s = res.state;
+  const events = [...st.events, ...res.events];
+  for (const l of lordResults) carry[l.f] = { plan: l.plan, thought: l.thought, outcome: outcomeLines(s, events, pack, l.f, new Rng(hashSeed(seed, t, l.f, 'outcome'))) };
+
+  // ---- 4. 사관 ----
+  const chronRng = new Rng(hashSeed(seed, t, 'chronicle'));
+  let chronicle = mockChronicle(s, events, pack, chronRng);
+  const year = Math.floor((t - 1) / config.turnsPerYear) + 1;
+  const seasonName = pack.calendar.seasonNames[(t - 1) % 4]!;
+  if (useLlm()) {
+    const digest = eventDigest(s, events, pack, new Rng(hashSeed(seed, t, 'digest')));
+    const thoughts = lordResults.map((l) => ({ who: names[l.f], thought: l.thought }));
+    const r = await callStructured({
+      client,
+      guard,
+      turn: t,
+      role: settings.roles.chronicler,
+      system: chronSystem,
+      user: chroniclerUser(pack, t, year, seasonName, digest, thoughts, history.slice(-3).map((x) => ({ turn: x.turn, headline: x.chronicle.headline, line: x.chronicle.line }))),
+      tool: CHRONICLE_TOOL,
+      schema: ChroniclerOutputSchema,
+    });
+    track(stats.roles.chronicler, r);
+    if (r.value) chronicle = r.value;
+  } else stats.budgetSkipped++;
+
+  const record: TurnRecord = {
+    turn: t,
+    year,
+    seasonName,
+    wind: s.wind,
+    state: compactState(s, st),
+    events,
+    decisions,
+    letters: res.letters.map((l) => ({ ...l })),
+    chronicle,
+  };
+  const all = [...history, record];
+
+  // ---- 5. 10턴마다 장 요약 ----
+  if (t % 10 === 0 && useLlm()) {
+    const from = t - 9;
+    const entries = all.filter((x) => x.turn >= from).map((x) => ({ turn: x.turn, ...x.chronicle }));
+    const r = await callStructured({
+      client,
+      guard,
+      turn: t,
+      role: settings.roles.chronicler,
+      system: chronSystem,
+      user: chapterUser(from, t, entries),
+      tool: CHAPTER_TOOL,
+      schema: ChapterOutputSchema,
+    });
+    track(stats.roles.chapter, r);
+    if (r.value) record.chapter = { ...r.value, fromTurn: from, toTurn: t };
+  }
+
+  const delta = { tokensIn: guard.total.tokensIn - before.tokensIn, tokensOut: guard.total.tokensOut - before.tokensOut, usd: guard.total.usd - before.usd };
+  if (delta.tokensIn > 0) record.usage = { ...delta, usd: round4(delta.usd) };
+  say(`T${t} $${delta.usd.toFixed(4)} (누적 $${guard.total.usd.toFixed(4)}) · ${chronicle.headline}`);
+  return { state: s, events, record };
 }
 
 /** 지난 계절 이 세력이 겪은 일(행위자이거나 대상인 사건)과 무효가 된 명령 */

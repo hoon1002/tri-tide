@@ -76,6 +76,33 @@ npm run balance -- --pack archipelago-01 --n 1000        # 몬테카를로 표
 - **시즌 아카이브** (`#/archive`): 시즌 카드(세계, 결말, 승자, 명장면 3개, 리플레이), 계보도(연속성 모드와 이어받은 유물), 유산 도감(전설·유물·속담·지명 유래).
 - **세계 전환 화면** (`#/transition/N`): 지난 시대의 마지막 연대기와 시대 평가 → 새 세계 소개.
 
+## 매일 연재 (live)
+
+시즌을 한 번에 끝까지 돌리지 않고 **하루 한 화(1~2계절)** 씩 이어 쓴다. 미래는 아직 계산되지 않았으므로 스포일러가 없다.
+같은 시드면 끊어서 이어 써도 한 번에 돌린 시즌과 매 계절 똑같다(테스트로 확인).
+
+```bash
+npm run live:start -- --pack archipelago-01 --seed 1 --schedule "매일 20:00"   # 프롤로그 공개
+npm run live:next                                  # 다음 화 (mock, 무료)
+npm run live:next -- --llm --budget 0.3            # LLM으로 다음 화. 한 화 상한 $1, 시즌 누적 상한 --season-budget (기본 $10)
+npm run live:status
+npm run build:site && npm run live:share -- --reel # 공유 카드·영상·미리보기 페이지
+npm run live:social                                # SNS 게시물 파일 (연습). --publish 로 실제 게시
+```
+
+| 파일 | 내용 |
+|---|---|
+| `live-state/<id>/checkpoint.json` | 다음 화를 이어 쓰는 데 필요한 전부 (엔진 상태·군주의 계획·누적 비용) |
+| `runs/live/<id>/season.json · turns.json · episodes.json` | 공개 기록. 화마다 제목·지난 이야기·명장면·다음 화 예고·순위 |
+| `runs/live/<id>/cards/` | 화마다 미리보기 1200×630, 인스타 피드 1080×1350, 스토리 1080×1920 (JPEG), 최신 화 영상 mp4 |
+| `runs/live/<id>/social/ep-N/` | 캡션·게시물 정보, 실제 게시 기록 `published.json` (두 번 올리지 않는다) |
+
+뷰어의 **오늘의 이야기**(`#/live`): 지난 이야기 → 이번 화 계절 자동 재생 → 다음 화 예고 → 승자 예측 투표(비율·배당·예측 흐름·순위표·칭호) → 회차 목록.
+투표는 `runs/live/config.json` 이 없으면 **로컬 연습 모드**(이 브라우저에만 저장, 다른 표는 가짜)이고, Supabase를 연결하면 진짜 투표가 된다(`supabase/schema.sql`).
+점수와 칭호는 재미용이며 돈이나 상품으로 바꿀 수 없다.
+
+매일 자동 진행·배포·게시는 `.github/workflows/live-episode.yml`. 계정 연결 순서는 [`docs/LIVE-SETUP.md`](docs/LIVE-SETUP.md).
+
 ## 옵시디언 내보내기
 
 ```bash

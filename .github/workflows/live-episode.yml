@@ -1,0 +1,127 @@
+# 매일 한 화씩 연재한다: 다음 화 계산 → 공개 파일 커밋 → GitHub Pages 배포.
+# 저장소 설정 (Settings → Secrets and variables → Actions):
+#   변수 LIVE_LLM=1 일 때만 LLM으로 둔다 (없으면 무료 mock). LIVE_EPISODE_BUDGET(기본 0.3), LIVE_SEASON_BUDGET(기본 8)
+#   비밀 TRITIDE_API_KEY (LLM 쓸 때만)
+#   투표: 변수 SUPABASE_URL, SUPABASE_ANON_KEY / 비밀 SUPABASE_SERVICE_ROLE_KEY (없으면 로컬 연습 투표)
+#   SNS 자동 게시 (변수 SOCIAL_PUBLISH=1 일 때만, 없으면 게시물 파일만 만든다):
+#     비밀 IG_USER_ID, IG_ACCESS_TOKEN / THREADS_USER_ID, THREADS_ACCESS_TOKEN / YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
+#     변수 SOCIAL_INSTAGRAM (기본 feed,story — reel 을 넣으면 릴스도)
+#   변수 SITE_URL: 직접 산 도메인을 쓸 때만 (없으면 GitHub Pages 주소)
+# Settings → Pages → Source 를 "GitHub Actions" 로.
+name: live-episode
+
+on:
+  schedule:
+    - cron: '50 10 * * *' # 매일 19:50 KST 쯤 시작 → 20시 전후 공개 (GitHub 예약 실행은 몇 분~수십 분 늦을 수 있다)
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'next = 다음 화, start = 새 연재 시작, deploy = 배포만'
+        type: choice
+        options: [next, start, deploy]
+        default: next
+      pack:
+        description: 'start 때 세계 (packs/ 또는 candidates/ 의 id)'
+        default: archipelago-01
+      seed:
+        description: 'start 때 시드'
+        default: '1'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: live-episode
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: 새 연재 시작
+        if: github.event_name == 'workflow_dispatch' && inputs.command == 'start'
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run live:start -- --pack "${{ inputs.pack }}" --seed "${{ inputs.seed }}" --schedule "매일 20:00"
+
+      - name: 다음 화
+        if: github.event_name == 'schedule' || inputs.command == 'next'
+        env:
+          TRITIDE_API_KEY: ${{ secrets.TRITIDE_API_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ ! -f runs/live/index.json ]; then echo "아직 연재가 없다. Run workflow → start 로 시작"; exit 0; fi
+          if [ "${{ vars.LIVE_LLM }}" = "1" ]; then
+            npm run live:next -- --llm --budget "${{ vars.LIVE_EPISODE_BUDGET || '0.3' }}" --season-budget "${{ vars.LIVE_SEASON_BUDGET || '8' }}"
+          else
+            npm run live:next
+          fi
+
+      - name: 투표 설정 (anon 키는 공개용 키)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          npm run live:sync
+          if [ -n "${{ vars.SUPABASE_URL }}" ] && [ -n "${{ vars.SUPABASE_ANON_KEY }}" ]; then
+            printf '{"votes":{"backend":"supabase","url":"%s","anonKey":"%s"}}\n' "${{ vars.SUPABASE_URL }}" "${{ vars.SUPABASE_ANON_KEY }}" > runs/live/config.json
+          else
+            printf '{"votes":{"backend":"local"}}\n' > runs/live/config.json
+          fi
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 사이트 빌드 + 공유 카드·영상·미리보기
+        env:
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+        run: |
+          npm run build:site
+          npm run live:share -- --reel
+          npm run live:social
+
+      - name: 공개 파일 커밋
+        run: |
+          git config user.name "tri-tide-bot"
+          git config user.email "tri-tide-bot@users.noreply.github.com"
+          git add runs/live live-state
+          git diff --cached --quiet || git commit -m "live: $(npm run -s live:status 2>/dev/null | head -1)"
+          git push
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: SNS 게시
+        if: vars.SOCIAL_PUBLISH == '1' && inputs.command != 'deploy'
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SOCIAL_INSTAGRAM: ${{ vars.SOCIAL_INSTAGRAM }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          npm run live:social -- --publish
+          git add runs/live
+          git diff --cached --quiet || (git commit -m "social: 게시 기록" && git push)
