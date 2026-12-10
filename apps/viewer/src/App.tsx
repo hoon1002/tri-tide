@@ -147,6 +147,8 @@ export function App() {
           <span className="b-ko">세 개의 조류</span>
         </a>
         <div className="loader">
+{route.page !== 'live' && (
+            <>
           <select
             value={label.startsWith('file:') ? '' : label}
             onChange={(e) => (location.hash = `#/play/${e.target.value}`)}
@@ -163,13 +165,15 @@ export function App() {
             로그 열기
             <input type="file" accept=".json,application/json" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
           </label>
+            </>
+          )}
           {liveId && (
             <a className={`nav live-nav ${route.page === 'live' ? 'on' : ''}`} href="#/live">
               오늘의 이야기
             </a>
           )}
           <a className={`nav ${route.page === 'archive' ? 'on' : ''}`} href="#/archive">
-            시즌 아카이브
+            {route.page === 'live' ? '지난 시즌' : '시즌 아카이브'}
           </a>
         </div>
       </header>

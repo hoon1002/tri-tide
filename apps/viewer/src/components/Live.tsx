@@ -13,6 +13,7 @@ export function Live({ id, episode, onLoaded }: { id: string; episode?: number |
   const [err, setErr] = useState<string | null>(null);
   const [shown, setShown] = useState<number | null>(episode ?? null);
   const [hasCard, setHasCard] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const [store, setStore] = useState<VoteStore | null>(null);
   const [votes, setVotes] = useState<VoteRow[]>([]);
   const [myHash, setMyHash] = useState('');
@@ -80,7 +81,7 @@ export function Live({ id, episode, onLoaded }: { id: string; episode?: number |
     try {
       localStorage.setItem('tritide:nick', nick);
       await store.cast({ season: b.id, episode: latest.n, voter: voterId(), pick: f, nickname: nick.trim() });
-      setMsg(`${fname(f)}에 걸었다. 다음 화가 열리기 전까지 바꿀 수 있다.`);
+      setMsg(`${fname(f)}의 승리를 예측했어요. 내일 이야기에서 확인하세요.`);
       refresh();
     } catch (e) {
       setMsg((e as Error).message);
@@ -89,138 +90,209 @@ export function Live({ id, episode, onLoaded }: { id: string; episode?: number |
     }
   };
 
+  const epTurns = b.turns.filter((t) => t.turn >= ep.fromTurn && t.turn <= ep.toTurn);
+  const standing = (f: FactionId) => latest.standings.find((s) => s.faction === f);
+  const scrollToStory = () => document.getElementById('today')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   return (
     <div className="live">
-      <section className="live-hero">
-        <div className="lh-kicker">
-          {skin.packName} · {ep.n === 0 ? '프롤로그' : `제${ep.n}화`}
-          {ep.n > 0 && ` · ${ep.fromTurn === ep.toTurn ? `${ep.fromTurn}` : `${ep.fromTurn}–${ep.toTurn}`}번째 계절`} · {fmtDate(ep.publishedAt)}
-          {ep.mode !== 'llm' && <span className="lh-mode" title="휴리스틱 군주가 둔 화 (LLM 아님)">연습 회차</span>}
+      {/* ---------- 첫 화면: 이게 뭔지 + 할 일 하나 ---------- */}
+      <section className="hero">
+        <div className="hero-kicker">매일 저녁 8시 · 한 화씩 열리는 전쟁 연재</div>
+        <h1 className="hero-title">
+          {ended ? (
+            <>
+              시대가 끝났다.
+              <br />
+              {finalWinner ? `${fname(finalWinner)}의 시대.` : '누구의 시대도 아니었다.'}
+            </>
+          ) : (
+            <>
+              세 세력 중 누가
+              <br />
+              끝까지 살아남을까?
+            </>
+          )}
+        </h1>
+        <p className="hero-sub">
+          AI 군주 셋이 <b>{skin.packName}</b>에서 하루에 한 수씩 둡니다. 결말은 아직 아무도 모릅니다.
+          <br className="wide-only" /> 이길 세력을 골라 두고, 내일 이야기가 어떻게 흘러가는지 확인하세요.
+        </p>
+        <div className="hero-status">
+          {ended ? (
+            <span>전체 {latest.n}화 완결</span>
+          ) : (
+            <>
+              <span className="pill">지금 {latest.n === 0 ? '프롤로그' : `제${latest.n}화`}</span>
+              {next && (
+                <span>
+                  다음 화까지 <b>{countdown(next, now)}</b>
+                </span>
+              )}
+              <span className="muted">· {total}명 예측 중</span>
+            </>
+          )}
         </div>
-        <h1>{ep.title}</h1>
+
+        <div className="pick-grid" role="group" aria-label="승자 예측">
+          {FACTIONS.map((f) => {
+            const st = standing(f);
+            const share = total ? tally[f] / total : 0;
+            const dead = !st?.alive;
+            const won = ended && finalWinner === f;
+            return (
+              <button
+                key={f}
+                className={`pick ${mine === f ? 'mine' : ''} ${dead ? 'dead' : ''} ${won ? 'won' : ''}`}
+                style={{ ['--fc' as string]: skin.factions[f].color }}
+                disabled={!voteOpen || busy || dead}
+                onClick={() => cast(f)}
+              >
+                <span className="pick-name">{fname(f)}</span>
+                <span className="pick-motto">“{skin.factions[f].motto}”</span>
+                <span className="pick-desc">{skin.factions[f].description}</span>
+                <span className="pick-stats">
+                  <span>
+                    {skin.glossary.island ?? '섬'} <b>{st?.islands ?? 0}</b>
+                  </span>
+                  <span>
+                    예측 <b>{Math.round(share * 100)}%</b>
+                  </span>
+                  <span title="맞히면 10 × 배당 점수">배당 ×{odds[f].toFixed(1)}</span>
+                </span>
+                <span className="pick-bar">
+                  <span style={{ width: `${(share * 100).toFixed(1)}%` }} />
+                </span>
+                <span className="pick-cta">{dead ? '멸망' : won ? '승리' : mine === f ? '✓ 내 예측' : voteOpen ? '이 세력이 이긴다' : '마감'}</span>
+              </button>
+            );
+          })}
+        </div>
+        {msg && <p className="vote-msg">{msg}</p>}
+        {mine && voteOpen && (
+          <label className="nick">
+            순위표 이름
+            <input value={nick} maxLength={16} placeholder="별명 (선택)" onChange={(e) => setNick(e.target.value)} onBlur={() => mine && nick !== (localStorage.getItem('tritide:nick') ?? '') && cast(mine)} />
+          </label>
+        )}
+
+        <div className="hero-actions">
+          <button className="btn primary" onClick={scrollToStory}>
+            {latest.n === 0 ? '이야기의 시작 읽기' : `제${latest.n}화 읽기`} ↓
+          </button>
+          <span className="muted small">투표는 화마다 한 번, 다음 화가 열리기 전까지 바꿀 수 있어요.</span>
+        </div>
+      </section>
+
+      {/* ---------- 오늘의 이야기: 글 먼저, 지도는 원할 때 ---------- */}
+      <section id="today" className="story">
+        <div className="story-head">
+          <div className="story-kicker">
+            {skin.packName} · {ep.n === 0 ? '프롤로그' : `제${ep.n}화`} · {fmtDate(ep.publishedAt)}
+            {ep.mode !== 'llm' && <span className="lh-mode" title="휴리스틱 군주가 둔 화 (LLM 아님)">연습 회차</span>}
+          </div>
+          <h2>{ep.title}</h2>
+          {!isLatest && (
+            <button className="link" onClick={() => setShown(null)}>
+              최신 화(제{latest.n}화)로 돌아가기 →
+            </button>
+          )}
+        </div>
+
         {ep.recap.length > 0 && (
-          <div className="lh-recap">
+          <div className="recap">
             <span className="lbl">지난 이야기</span>
             {ep.recap.map((r, i) => (
               <p key={i}>{r}</p>
             ))}
           </div>
         )}
-        <div className="lh-next">
-          {ended ? (
-            <b>시즌 끝 · {ENDING_KO[latest.ending?.kind ?? ''] ?? ''} · {finalWinner ? `${fname(finalWinner)}의 시대` : '승자 없음'}</b>
-          ) : !isLatest ? (
-            <button className="link" onClick={() => setShown(null)}>
-              최신 화(제{latest.n}화)로 →
-            </button>
-          ) : next ? (
-            <>
-              다음 화까지 <b>{countdown(next, now)}</b> <span className="muted">({b.season.live.schedule})</span>
-            </>
-          ) : (
-            <span className="muted">다음 화는 곧 열린다</span>
-          )}
+
+        {epTurns.length > 0 ? (
+          <ol className="beats">
+            {epTurns.map((t) => (
+              <li key={t.turn} className={t.chronicle.highlight >= 7 ? 'great' : ''}>
+                <span className="beat-when">
+                  {t.year}년 {t.seasonName}
+                </span>
+                <span className="beat-head">{t.chronicle.headline}</span>
+                <p>{t.chronicle.line}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="prologue">
+            <p>{skin.intro ?? '세 세력이 서로를 노려본다.'}</p>
+            <p className="muted">첫 화는 {b.season.live.schedule ?? '곧'} 열립니다. 그 전에 예측해 두면 가장 일찍 맞힌 사람이 됩니다.</p>
+          </div>
+        )}
+
+        <div className="teaser-box">
+          <span className="lbl">{ep.ending ? '시대의 끝' : '다음 화 예고'}</span>
+          <p className="big">{ep.teaser[0]}</p>
+          {ep.teaser.slice(1).map((t, i) => (
+            <p key={i}>{t}</p>
+          ))}
         </div>
+
+        {b.turns.length > 0 && ep.n > 0 && (
+          <>
+            {!showMap ? (
+              <button className="btn ghost map-open" onClick={() => setShowMap(true)}>
+                ▶ 지도 위에서 이번 화 보기
+              </button>
+            ) : (
+              <div className="live-stage">
+                <Viewer key={`${b.id}-${ep.n}`} log={b.log} initialIdx={startIdx} autoPlay={isLatest} />
+              </div>
+            )}
+          </>
+        )}
         <ShareBar id={b.id} ep={ep} skinName={skin.packName} onCard={setHasCard} hasCard={hasCard} />
       </section>
 
-      {b.turns.length > 0 && ep.n > 0 ? (
-        <div className="live-stage">
-          <Viewer key={`${b.id}-${ep.n}`} log={b.log} initialIdx={startIdx} autoPlay={isLatest} />
-        </div>
-      ) : (
-        <section className="live-prologue">
-          <p>{skin.intro ?? '세 세력이 서로를 노려본다.'}</p>
-          <ul>
-            {FACTIONS.map((f) => (
-              <li key={f} style={{ ['--fc' as string]: skin.factions[f].color }}>
-                <span className="dot" />
-                <b>{fname(f)}</b> <span className="muted">{skin.factions[f].motto}</span>
-                <div className="desc">{skin.factions[f].description}</div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="live-grid">
-        <div className="live-card teaser-card">
-          <div className="lc-title">{ep.ending ? '시대의 끝' : '다음 화 예고'}</div>
-          {ep.teaser.map((t, i) => (
-            <p key={i} className={i === 0 ? 'big' : ''}>
-              {t}
-            </p>
-          ))}
-          <Standings ep={ep} skin={skin} />
-        </div>
-
-        <div className="live-card vote-card">
-          <div className="lc-title">
-            누가 이 시대의 주인이 될까? <span className="muted">제{latest.n}화 예측 · {total}표</span>
-          </div>
-          <div className="vote-opts">
-            {FACTIONS.map((f) => {
-              const share = total ? tally[f] / total : 0;
-              const dead = !latest.standings.find((s) => s.faction === f)?.alive;
-              return (
-                <button key={f} className={`vote-opt ${mine === f ? 'mine' : ''}`} style={{ ['--fc' as string]: skin.factions[f].color }} disabled={!voteOpen || busy || dead} onClick={() => cast(f)}>
-                  <span className="vo-name">
-                    <span className="dot" />
-                    {fname(f)}
-                    {mine === f && <span className="vo-mine">내 선택</span>}
-                  </span>
-                  <span className="vo-bar">
-                    <span style={{ width: `${(share * 100).toFixed(1)}%` }} />
-                  </span>
-                  <span className="vo-nums">
-                    <b>{Math.round(share * 100)}%</b>
-                    <span title="맞히면 10 × 배당 점수">배당 ×{odds[f].toFixed(1)}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {voteOpen && (
-            <label className="nick">
-              별명
-              <input value={nick} maxLength={16} placeholder="순위표에 보일 이름" onChange={(e) => setNick(e.target.value)} />
-            </label>
-          )}
-          <p className="vote-rule muted">
-            {voteOpen ? '화마다 한 표. 다음 화가 열리면 이 화의 투표는 마감된다. 시즌이 끝났을 때 맞힌 화마다 10 × (그 화의 배당) 점.' : '투표가 마감되었다.'} 점수와 칭호는 재미용이며 돈이나 상품으로 바꿀 수 없다.
-          </p>
-          {msg && <p className="vote-msg">{msg}</p>}
-          {store?.kind === 'local' && <p className="vote-local">로컬 연습 모드: 표는 이 브라우저에만 저장되고, 다른 사람 표는 연습용 가짜다.</p>}
-        </div>
-      </section>
-
-      <section className="live-grid">
-        <div className="live-card">
-          <div className="lc-title">예측 흐름</div>
-          <Trend episodes={b.episodes} votes={votes} skin={skin} />
-        </div>
-        <div className="live-card">
-          <div className="lc-title">{ended ? '최종 순위' : '지금 시즌이 끝난다면'}</div>
+      {/* ---------- 더 보기: 접어 둔다 ---------- */}
+      <section className="more">
+        <details>
+          <summary>
+            예측 순위표 <span className="muted">{ended ? '최종' : '지금 끝난다면'}</span>
+          </summary>
           <Board rows={board} me={myHash} ended={ended} />
-        </div>
-      </section>
-
-      <section className="live-card ep-list">
-        <div className="lc-title">회차</div>
-        <ol reversed>
-          {b.episodes
-            .slice()
-            .reverse()
-            .map((e) => (
-              <li key={e.n} className={e.n === ep.n ? 'on' : ''}>
-                <button onClick={() => (setShown(e.n === latest.n ? null : e.n), window.scrollTo({ top: 0, behavior: 'smooth' }))}>
-                  <span className="el-n">{e.n === 0 ? '프롤로그' : `제${e.n}화`}</span>
-                  <span className="el-t">{e.title}</span>
-                  <span className="el-d muted">{fmtDate(e.publishedAt)}</span>
-                </button>
-              </li>
-            ))}
-        </ol>
+        </details>
+        <details>
+          <summary>예측은 어떻게 흔들렸나</summary>
+          <Trend episodes={b.episodes} votes={votes} skin={skin} />
+          <Standings ep={ep} skin={skin} />
+        </details>
+        <details>
+          <summary>
+            지난 회차 다시 보기 <span className="muted">{b.episodes.length - 1}화</span>
+          </summary>
+          <ol reversed className="ep-list">
+            {b.episodes
+              .slice()
+              .reverse()
+              .map((e) => (
+                <li key={e.n} className={e.n === ep.n ? 'on' : ''}>
+                  <button onClick={() => (setShown(e.n === latest.n ? null : e.n), setShowMap(false), setTimeout(scrollToStory, 50))}>
+                    <span className="el-n">{e.n === 0 ? '프롤로그' : `제${e.n}화`}</span>
+                    <span className="el-t">{e.title}</span>
+                    <span className="el-d muted">{fmtDate(e.publishedAt)}</span>
+                  </button>
+                </li>
+              ))}
+          </ol>
+        </details>
+        <details>
+          <summary>규칙과 점수</summary>
+          <ul className="rules">
+            <li>매일 저녁 한 화(1~2계절)가 열립니다. 세 세력의 군주는 AI이고, 전투·경제 규칙은 코드가 계산합니다.</li>
+            <li>화마다 이길 세력을 한 번 고를 수 있고, 다음 화가 열리면 그 화의 예측은 마감됩니다.</li>
+            <li>시즌이 끝나면 맞힌 화마다 10 × (그 화의 배당) 점. 남들이 안 믿을 때 맞힐수록, 매일 올수록 점수가 큽니다.</li>
+            <li>점수와 칭호는 재미용이며 돈이나 상품으로 바꿀 수 없습니다.</li>
+            {store?.kind === 'local' && <li className="vote-local">지금은 연습 모드라 예측이 이 브라우저에만 저장되고, 다른 사람 표는 연습용 가짜입니다.</li>}
+          </ul>
+        </details>
       </section>
     </div>
   );

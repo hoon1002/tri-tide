@@ -11,6 +11,10 @@
 name: live-episode
 
 on:
+  # 코드가 바뀌면 사이트만 다시 배포 (다음 화는 진행하지 않는다). 봇의 커밋은 워크플로를 다시 깨우지 않는다
+  push:
+    branches: [main]
+    paths-ignore: ['runs/live/**', 'live-state/**', '**.md']
   schedule:
     - cron: '50 10 * * *' # 매일 19:50 KST 쯤 시작 → 20시 전후 공개 (GitHub 예약 실행은 몇 분~수십 분 늦을 수 있다)
   workflow_dispatch:
@@ -109,7 +113,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: SNS 게시
-        if: vars.SOCIAL_PUBLISH == '1' && inputs.command != 'deploy'
+        if: vars.SOCIAL_PUBLISH == '1' && github.event_name != 'push' && inputs.command != 'deploy'
         continue-on-error: true
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
