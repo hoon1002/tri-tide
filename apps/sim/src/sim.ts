@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { loadEnvFile } from 'node:process';
-import { anthropicClient, runLlmSeason, runSeason } from '@tri-tide/agents';
+import { anthropicClient, resolveApiKey, runLlmSeason, runSeason } from '@tri-tide/agents';
 import type { AgentKind, LlmRunStats, LlmSettings, RoleSettings } from '@tri-tide/agents';
 import { FACTIONS, SeasonLogSchema } from '@tri-tide/engine';
 import type { SeasonLog } from '@tri-tide/engine';
@@ -31,10 +31,10 @@ if (!llm) {
   // .env(gitignore)가 있으면 읽는다. 키 값은 어디에도 출력하지 않는다.
   const envFile = join(root, '.env');
   if (existsSync(envFile)) loadEnvFile(envFile);
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!resolveApiKey()) {
     console.error(
       [
-        'ANTHROPIC_API_KEY가 설정되어 있지 않아 LLM 실행을 하지 않았다.',
+        'ANTHROPIC_API_KEY(또는 TRITIDE_API_KEY)가 설정되어 있지 않아 LLM 실행을 하지 않았다.',
         '설정 방법(둘 중 하나):',
         '  1) 저장소 루트에 .env 파일을 만들고 한 줄: ANTHROPIC_API_KEY=sk-ant-...   (.env는 gitignore 되어 있다)',
         '  2) 셸에서 export ANTHROPIC_API_KEY=sk-ant-...',

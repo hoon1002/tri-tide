@@ -14,11 +14,19 @@ export interface RoleSettings {
 }
 
 /**
- * 실제 클라이언트. 키는 SDK가 ANTHROPIC_API_KEY 환경변수에서 읽는다(코드에서 키를 다루거나 출력하지 않는다).
+ * API 키를 환경변수에서 찾는다: ANTHROPIC_API_KEY, 없으면 TRITIDE_API_KEY.
+ * (클라우드 세션은 ANTHROPIC_* 이름의 변수를 걸러내므로 TRITIDE_API_KEY 폴백이 필요하다.) 값은 절대 출력하지 않는다.
+ */
+export function resolveApiKey(env: Record<string, string | undefined> = process.env): string | undefined {
+  return env.ANTHROPIC_API_KEY || env.TRITIDE_API_KEY || undefined;
+}
+
+/**
+ * 실제 클라이언트. 키는 resolveApiKey()로 환경변수에서 읽는다(코드에서 키를 출력하지 않는다).
  * 429/5xx/연결 오류는 SDK가 지수 백오프로 재시도한다(maxRetries).
  */
 export function anthropicClient(opts: { maxRetries: number; timeoutMs: number }): LlmClient {
-  const client = new Anthropic({ maxRetries: opts.maxRetries, timeout: opts.timeoutMs });
+  const client = new Anthropic({ apiKey: resolveApiKey(), maxRetries: opts.maxRetries, timeout: opts.timeoutMs });
   return { create: (p) => client.messages.create(p) };
 }
 

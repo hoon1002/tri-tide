@@ -4,6 +4,7 @@ import { FACTIONS, SeasonLogSchema, beginTurn, createGame, lordOf } from '@tri-t
 import { loadPack, skinNames } from '@tri-tide/worldpacks';
 import {
   BudgetGuard,
+  resolveApiKey,
   GOAL_LABEL,
   LordOutputSchema,
   LORD_TOOL,
@@ -218,5 +219,14 @@ describe('LLM 시즌 실행 (가짜 클라이언트)', () => {
     // 한도를 크게 넘지 않는다 (한 턴의 병렬 호출만큼만 초과 가능)
     expect(stats.totalUsd).toBeLessThan(0.5 + 0.2);
     expect(callsBefore).toBe(stats.apiCalls);
+  });
+});
+
+describe('resolveApiKey', () => {
+  it('ANTHROPIC_API_KEY를 우선하고, 없으면 TRITIDE_API_KEY로 폴백한다', () => {
+    expect(resolveApiKey({ ANTHROPIC_API_KEY: 'a', TRITIDE_API_KEY: 't' })).toBe('a');
+    expect(resolveApiKey({ TRITIDE_API_KEY: 't' })).toBe('t');
+    expect(resolveApiKey({ ANTHROPIC_API_KEY: '', TRITIDE_API_KEY: 't' })).toBe('t');
+    expect(resolveApiKey({})).toBeUndefined();
   });
 });
