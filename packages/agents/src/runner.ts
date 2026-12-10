@@ -1,4 +1,4 @@
-import type { Config, ConfigOverride, DecisionRecord, FactionId, GameState, Letter, SeasonLog, TurnRecord } from '@tri-tide/engine';
+import type { Config, ConfigOverride, DecisionRecord, FactionId, GameState, Letter, LogSkin, SeasonLog, TurnRecord } from '@tri-tide/engine';
 import { DEFAULT_CONFIG, FACTIONS, GameTracker, Rng, beginTurn, compactState, createGame, hashSeed, mergeConfig, resolveTurn } from '@tri-tide/engine';
 import type { WorldPack } from '@tri-tide/worldpacks';
 import { factionName, skinNames } from '@tri-tide/worldpacks';
@@ -39,6 +39,25 @@ export function buildConfig(pack: WorldPack, turns?: number, override?: ConfigOv
   cfg = mergeConfig(cfg, override);
   if (turns !== undefined) cfg.maxTurns = turns;
   return cfg;
+}
+
+export function packSkin(pack: WorldPack): LogSkin {
+  const fac = (f: FactionId) => {
+    const x = pack.factions.find((p) => p.archetype === f)!;
+    return { name: x.name, shortName: x.shortName, motto: x.motto, emblem: x.emblem, color: pack.palette.factions[f], description: x.description };
+  };
+  return {
+    packName: pack.name,
+    tone: pack.tone,
+    seasonNames: [...pack.calendar.seasonNames],
+    environment: { ...pack.environment },
+    factions: { might: fac('might'), wealth: fac('wealth'), trust: fac('trust') },
+    sea: pack.palette.sea,
+    land: pack.palette.land,
+    islandKindLabels: pack.terrain.islandKindLabels,
+    glossary: pack.glossary,
+    titles: pack.characters.titles,
+  };
 }
 
 export function runSeason(opts: RunOptions): RunResult {
@@ -125,6 +144,7 @@ export function runSeason(opts: RunOptions): RunResult {
         config: config as unknown as Record<string, unknown>,
         mode: 'mock',
         personalities: assigned as Record<FactionId, string>,
+        skin: packSkin(pack),
       },
       map: {
         islands: initial.islands.map((i) => ({ ...i, buildings: i.buildings.slice() })),

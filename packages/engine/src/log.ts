@@ -122,6 +122,21 @@ const CharacterSchema = z.object({
   offer: z.unknown(),
 });
 
+/** 뷰어가 월드팩 없이 로그만으로 그릴 수 있도록 넣는 "스킨" 요약 */
+export const LogSkinSchema = z.object({
+  packName: z.string(),
+  tone: z.string(),
+  seasonNames: z.array(z.string()),
+  environment: z.object({ name: z.string(), directionLabels: z.array(z.string()), favorableText: z.string(), adverseText: z.string() }),
+  factions: FRecord(z.object({ name: z.string(), shortName: z.string(), motto: z.string(), emblem: z.string(), color: z.string(), description: z.string() })),
+  sea: z.string(),
+  land: z.string(),
+  islandKindLabels: z.record(z.string()),
+  glossary: z.record(z.string()),
+  titles: z.record(z.array(z.string())),
+});
+export type LogSkin = z.infer<typeof LogSkinSchema>;
+
 export const SeasonLogSchema = z.object({
   meta: z.object({
     seasonId: z.string(),
@@ -132,6 +147,7 @@ export const SeasonLogSchema = z.object({
     config: z.record(z.unknown()),
     mode: z.enum(['mock', 'llm', 'mixed']),
     personalities: FRecord(z.string()).optional(),
+    skin: LogSkinSchema.optional(),
     legacyIn: z.unknown().optional(),
   }),
   map: z.object({

@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { SeasonIndexEntry, SeasonLog } from './lib/data';
+import { Archive } from './components/Archive';
+import { Viewer } from './components/Viewer';
+
+type Route = { page: 'archive' } | { page: 'play'; path: string };
+
+function parseHash(): Route {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  if (h.startsWith('play/')) return { page: 'play', path: h.slice(5) };
+  if (h === 'archive') return { page: 'archive' };
+  return { page: 'play', path: '' };
+}
+
+function isLog(x: unknown): x is SeasonLog {
+  const o = x as SeasonLog;
+  return !!o && typeof o === 'object' && !!o.meta && Array.isArray(o.turns) && !!o.map && o.turns.length > 0;
+}
+
+// 드롭/열기로 읽은 로그는 서버 경로가 없으므로 이 표식으로 재요청을 막는다
+const FILE_ROUTE = '~file';
+
+export function App() {
+  const [route, setRoute] = useState<Route>(parseHash());
+  const [seasons, setSeasons] = useState<SeasonIndexEntry[]>([]);
+  const [log, setLog] = useState<SeasonLog | null>(null);
+  const [label, setLabel] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    const on = () => setRoute(parseHash());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+
+  useEffect(() => {
+    fetch('./index.json')
+      .then((r) => (r.ok ? r.json() : { seasons: [] }))
+      .then((d: { seasons: SeasonIndexEntry[] }) => setSeasons(d.seasons ?? []))
+      .catch(() => setSeasons([]));
+  }, []);
+
+  // 경로가 없으면 첫 시즌(샘플 우선)
+  const wanted = route.page === 'play' ? route.path || seasons.find((s) => s.path.startsWith('sample/'))?.path || seasons[0]?.path || '' : '';
+  useEffect(() => {
+    if (wanted === FILE_ROUTE && !label.startsWith('file:')) {
+      location.hash = '#/play/'; // 새로고침 등으로 파일 내용이 사라진 경우
+      return;
+    }
+    if (route.page !== 'play' || !wanted || wanted === FILE_ROUTE || label === wanted) return;
+    setError(null);
+    fetch(`./${wanted}`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`${r.status} ${wanted}`);
+        return r.json();
+      })
+      .then((d) => {
+        if (!isLog(d)) throw new Error('log.json 형식이 아니다');
+        setLog(d);
+        setLabel(wanted);
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [route, wanted, label]);
+
+  const loadFile = useCallback((file: File) => {
+    file
+      .text()
+      .then((t) => {
+        const d = JSON.parse(t);
+        if (!isLog(d)) throw new Error('log.json 형식이 아니다');
+        setLog(d);
+        setLabel(`file:${file.name}`);
+        setError(null);
+        location.hash = `#/play/${FILE_ROUTE}`;
+      })
+      .catch((e: Error) => setError(`${file.name}: ${e.message}`));
+  }, []);
+
+  return (
+    <div
+      className={`app ${dragging ? 'dragging' : ''}`}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDragging(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragging(false);
+        const f = e.dataTransfer.files[0];
+        if (f) loadFile(f);
+      }}
+    >
+      <header className="topbar">
+        <a className="brand" href="#/play/">
+          <svg viewBox="0 0 32 20" className="brand-mark">
+            <path d="M1 13c4-4 8 4 14 0s9 4 16 0" />
+            <path d="M1 7c4-4 8 4 14 0s9 4 16 0" className="b2" />
+          </svg>
+          <span className="b-en">TRI-TIDE</span>
+          <span className="b-ko">세 개의 조류</span>
+        </a>
+        <div className="loader">
+          <select
+            value={label.startsWith('file:') ? '' : label}
+            onChange={(e) => (location.hash = `#/play/${e.target.value}`)}
+            aria-label="로그 선택"
+          >
+            {label.startsWith('file:') && <option value="">{label.slice(5)}</option>}
+            {seasons.map((s) => (
+              <option key={s.path} value={s.path}>
+                {s.seasonId} · {s.turns}턴
+              </option>
+            ))}
+          </select>
+          <label className="file-btn">
+            로그 열기
+            <input type="file" accept=".json,application/json" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
+          </label>
+          <a className={`nav ${route.page === 'archive' ? 'on' : ''}`} href="#/archive">
+            시즌 아카이브
+          </a>
+        </div>
+      </header>
+      {error && <div className="error">불러오지 못했다: {error}</div>}
+      {route.page === 'archive' ? (
+        <Archive seasons={seasons} onOpen={(p) => (location.hash = `#/play/${p}`)} />
+      ) : log ? (
+        <Viewer key={label} log={log} />
+      ) : (
+        <div className="empty-state">
+          <p>로그를 불러오는 중… 또는 log.json 파일을 이 창에 끌어다 놓아라.</p>
+        </div>
+      )}
+      {dragging && <div className="drop-hint">log.json 을 놓으면 재생한다</div>}
+    </div>
+  );
+}
