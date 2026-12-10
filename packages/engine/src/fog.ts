@@ -1,6 +1,7 @@
 import type { Rng } from './rng.js';
 import type { FactionId, GameState, IslandKind, BuildingKind, LetterRecord, Rumor, RumorTruth, SecretGoal, Stats, TreatyKind, Role, MemoryItem } from './state.js';
 import { FACTIONS, allied, islandsOf, lordOf, neighbors } from './state.js';
+import { computeIncome } from './economy.js';
 
 export interface IslandView {
   id: number;
@@ -51,6 +52,8 @@ export interface FactionReport {
   wind: number;
   ap: number;
   resources: { gold: number; supplies: number; influence: number; morale: number };
+  /** 다음 정산 예상치(자기 세력만): 수입과 유지비 */
+  economy: { goldIn: number; goldUpkeep: number; suppliesIn: number; suppliesUpkeep: number; influenceIn: number; famine: boolean };
   prayReadyTurn: number;
   capital: number;
   capitalHeld: boolean;
@@ -74,6 +77,8 @@ export interface FactionReport {
   inbox: LetterRecord[];
   intercepted: LetterRecord[];
 }
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
 
 function noisy(rng: Rng, v: number, noise: number): number {
   return Math.max(1, Math.round(v * (1 + rng.range(-noise, noise))));
@@ -204,6 +209,14 @@ export function buildReport(s: GameState, rng: Rng, f: FactionId): { report: Fac
     wind: s.wind,
     ap: cfg.ap,
     resources: { gold: Math.round(fs.gold), supplies: Math.round(fs.supplies), influence: Math.round(fs.influence), morale: Math.round(fs.morale * 100) / 100 },
+    economy: ((inc) => ({
+      goldIn: r1(inc.gold),
+      goldUpkeep: r1(inc.upkeepGold),
+      suppliesIn: r1(inc.supplies),
+      suppliesUpkeep: r1(inc.upkeepSupplies),
+      influenceIn: r1(inc.influence),
+      famine: fs.famineUntil > s.turn,
+    }))(computeIncome(s, f)),
     prayReadyTurn: fs.prayReadyTurn,
     capital: fs.capital,
     capitalHeld: s.islands[fs.capital]?.owner === f,

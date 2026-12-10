@@ -1,4 +1,4 @@
-import type { Character, DecisionRecord, FactionId, GameState, Letter, SeasonLog, TurnRecord } from '@tri-tide/engine';
+import type { Character, DecisionRecord, FactionId, GameEvent, GameState, Letter, SeasonLog, TurnRecord } from '@tri-tide/engine';
 import { FACTIONS, GameTracker, Rng, beginTurn, compactState, createGame, hashSeed, resolveTurn } from '@tri-tide/engine';
 import type { WorldPack } from '@tri-tide/worldpacks';
 import { factionName, skinNames } from '@tri-tide/worldpacks';
@@ -14,6 +14,7 @@ import { callStructured } from './llm.js';
 import { ADVISOR_TOOL, AdvisorOutputSchema, CHAPTER_TOOL, CHRONICLE_TOOL, ChapterOutputSchema, ChroniclerOutputSchema, LORD_TOOL, LordOutputSchema, normalizeActions } from './schemas.js';
 import type { AdvisorLlmOutput, LordLlmOutput } from './schemas.js';
 import { advisorSystem, advisorUser, chapterUser, chroniclerSystem, chroniclerUser, lordSystem, lordUser } from './prompts.js';
+import type { LordCarry } from './prompts.js';
 
 export type LlmRole = 'lord' | 'advisor' | 'chronicler' | 'chapter';
 
@@ -104,6 +105,8 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
   const turns: TurnRecord[] = [];
   const hardCap = config.maxTurns + config.victory.endgameTurns + 5;
   const chronSystem = chroniclerSystem(pack, config);
+  /** 군주가 계절을 넘어 이어 가는 맥락: 자기 계획, 지난 발언, 지난 결과 */
+  const carry: Partial<Record<FactionId, LordCarry>> = {};
 
   while (!s.ending) {
     if (s.turn >= hardCap) throw new Error(`infinite loop guard: turn ${s.turn}`);
@@ -143,7 +146,7 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
           turn: t,
           role: settings.roles.advisor,
           system: advisorSystem(pack, config, f, persona(adv)),
-          user: advisorUser(pack, config, report, adv.memory),
+          user: advisorUser(pack, config, report, adv.memory, carry[f]?.outcome),
           tool: ADVISOR_TOOL,
           schema: AdvisorOutputSchema,
           prepare: (i) => ({ ...i, recommendation: normalizeActions(i.recommendation) }),
@@ -165,7 +168,7 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
         if (!useLlm() || !lordChar) {
           if (!useLlm()) stats.budgetSkipped++;
           const h = heur();
-          return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, fallback: true };
+          return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, plan: undefined as string | undefined, fallback: true };
         }
         const r = await callStructured<LordLlmOutput>({
           client,
@@ -173,7 +176,7 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
           turn: t,
           role: settings.roles.lord,
           system: lordSystem(pack, config, f, { ...persona(lordChar), temperament: personalities[f] }),
-          user: lordUser(pack, config, report, advice.map(plainAdvice)),
+          user: lordUser(pack, config, report, advice.map(plainAdvice), carry[f]),
           tool: LORD_TOOL,
           schema: LordOutputSchema,
           prepare: (i) => ({ ...i, actions: normalizeActions(i.actions) }),
@@ -181,9 +184,9 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
         track(stats.roles.lord, r);
         if (!r.value) {
           const h = heur();
-          return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, fallback: true };
+          return { f, actions: h.decision.actions, letters: h.decision.letters, thought: h.thought, hidden: h.hiddenThought, plan: carry[f]?.plan, fallback: true };
         }
-        return { f, actions: r.value.actions, letters: r.value.letters as Letter[], thought: r.value.thought, hidden: r.value.hiddenThought, fallback: false };
+        return { f, actions: r.value.actions, letters: r.value.letters as Letter[], thought: r.value.thought, hidden: r.value.hiddenThought, plan: r.value.plan, fallback: false };
       }),
     );
 
@@ -203,6 +206,7 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
         personality: personalities[l.f],
         publicThought: l.thought,
         hiddenThought: l.hidden,
+        ...(l.plan ? { plan: l.plan } : {}),
         actions: l.actions,
         letters: l.letters,
         ...(l.fallback ? { fallback: true } : {}),
@@ -212,6 +216,7 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
     s = res.state;
     const events = [...st.events, ...res.events];
     tracker.observe(s, events);
+    for (const l of lordResults) carry[l.f] = { plan: l.plan, thought: l.thought, outcome: outcomeLines(s, events, pack, l.f, new Rng(hashSeed(seed, t, l.f, 'outcome'))) };
 
     // ---- 4. 사관 ----
     const chronRng = new Rng(hashSeed(seed, t, 'chronicle'));
@@ -227,7 +232,7 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
         turn: t,
         role: settings.roles.chronicler,
         system: chronSystem,
-        user: chroniclerUser(pack, t, year, seasonName, digest, thoughts),
+        user: chroniclerUser(pack, t, year, seasonName, digest, thoughts, turns.slice(-3).map((x) => ({ turn: x.turn, headline: x.chronicle.headline, line: x.chronicle.line }))),
         tool: CHRONICLE_TOOL,
         schema: ChroniclerOutputSchema,
       });
@@ -292,6 +297,20 @@ export async function runLlmSeason(opts: LlmRunOptions): Promise<LlmRunResult> {
     stats: stats as unknown as Record<string, unknown>,
   };
   return { log, final: s, stats };
+}
+
+/** 지난 계절 이 세력이 겪은 일(행위자이거나 대상인 사건)과 무효가 된 명령 */
+export function outcomeLines(s: GameState, events: GameEvent[], pack: WorldPack, f: FactionId, rng: Rng): string[] {
+  const mine = events.filter((e) => e.actor === f || e.target === f);
+  const lines = eventDigest(s, mine.filter((e) => e.type !== 'INVALID_ORDER'), pack, rng)
+    .slice(0, 8)
+    .map((d) => d.text || d.head);
+  for (const e of mine) {
+    if (e.type !== 'INVALID_ORDER') continue;
+    const d = (e.detail ?? {}) as { action?: string; reason?: string };
+    lines.push(`무효가 된 명령: ${d.action ?? '?'} (${d.reason ?? '?'})`);
+  }
+  return lines;
 }
 
 function persona(c: Character) {

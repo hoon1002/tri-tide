@@ -70,7 +70,8 @@ export function checkVictory(s: GameState, events: GameEvent[]): Ending | null {
     if (s.hegemonyHold[f] >= v.hegemonyHoldTurns || allCaps) return end('hegemony', f);
   }
   // 대화합
-  if (s.concordHold >= v.concordHoldTurns) return end('concord');
+  // 대화합은 이야기 후반에만 (M3 실측: LLM 군주들이 초반에 손쉽게 3자 동맹으로 끝냈다)
+  if (s.concordHold >= v.concordHoldTurns && s.turn >= v.concordEarliestTurn) return end('concord');
   // 종반전
   if (s.endgameStart !== null && s.turn - s.endgameStart >= v.endgameTurns) return end('collapse', judge(s, 'islands'));
   // 균형

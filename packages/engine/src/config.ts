@@ -11,7 +11,7 @@ export const DEFAULT_CONFIG = {
   letters: { perTurn: 3, interceptTrust: 0.2, interceptOther: 0.05 },
   loyalty: { defectThreshold: 35, governorFlipThreshold: 20, defectBase: 0.04, defectOfferWeight: 0.15 },
   events: { drawChance: 0.5 },
-  victory: { hegemonyIslands: 13, hegemonyHoldTurns: 3, concordHoldTurns: 10, endgameTurns: 20 },
+  victory: { hegemonyIslands: 13, hegemonyHoldTurns: 3, concordHoldTurns: 16, concordEarliestTurn: 60, endgameTurns: 20 },
   budget: { usdPerSeason: 8, warnAt: 0.8 },
   models: { lord: 'claude-sonnet-5-5', advisor: 'claude-haiku-5-5', chronicler: 'claude-sonnet-5-5' },
 

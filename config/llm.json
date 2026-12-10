@@ -1,15 +1,43 @@
 {
   "_comment": "LLM 역할별 모델과 가격표. 코드에 가격을 하드코딩하지 않는다. 모델은 환경변수 LORD_MODEL / ADVISOR_MODEL / CHRONICLER_MODEL 로 덮어쓸 수 있다. 가격 단위: USD / 100만 토큰.",
   "roles": {
-    "lord": { "model": "claude-sonnet-5-5", "effort": "low", "maxTokens": 4000 },
-    "advisor": { "model": "claude-haiku-5-5", "effort": "low", "maxTokens": 2000 },
-    "chronicler": { "model": "claude-sonnet-5-5", "effort": "low", "maxTokens": 2000 }
+    "lord": {
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "maxTokens": 8000
+    },
+    "advisor": {
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "maxTokens": 2000
+    },
+    "chronicler": {
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "maxTokens": 2000
+    }
   },
   "pricing": {
-    "claude-sonnet-5-5": { "input": 2.0, "output": 10.0, "cacheWrite": 2.5, "cacheRead": 0.1 },
-    "claude-haiku-5-5": { "input": 0.1, "output": 0.5, "cacheWrite": 0.125, "cacheRead": 0.01 },
-    "claude-opus-5-5": { "input": 4.0, "output": 20.0, "cacheWrite": 5.0, "cacheRead": 0.2 }
+    "claude-sonnet-5-5": {
+      "input": 2.0,
+      "output": 10.0,
+      "cacheWrite": 2.5,
+      "cacheRead": 0.1
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cacheWrite": 0.125,
+      "cacheRead": 0.01
+    },
+    "claude-opus-5-5": {
+      "input": 4.0,
+      "output": 20.0,
+      "cacheWrite": 5.0,
+      "cacheRead": 0.2
+    }
   },
   "retries": 3,
-  "timeoutMs": 120000
+  "timeoutMs": 120000,
+  "_comment_lord": "군주는 깊게 생각하도록 effort medium (M3 1차 실측 low에서 소극적·반복적이었다). 하루 1~2턴 운영이라 지연은 문제되지 않는다."
 }

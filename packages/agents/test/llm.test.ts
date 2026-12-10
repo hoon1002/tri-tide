@@ -50,7 +50,7 @@ function reply(name: string, input: unknown, usage = { input_tokens: 1000, outpu
 }
 
 const GOOD: Record<string, unknown> = {
-  submit_orders: { thought: '바다를 지킨다', hiddenThought: '아직은 때가 아니다', actions: [{ type: 'ATTACK', fleetId: 'nope', target: '3' }], letters: [{ to: 'all', text: '평화를 원한다' }] },
+  submit_orders: { thought: '바다를 지킨다', hiddenThought: '아직은 때가 아니다', plan: 'PLAN-SENTINEL 세 계절 안에 중립 섬을 친다', actions: [{ type: 'ATTACK', fleetId: 'nope', target: '3' }], letters: [{ to: 'all', text: '평화를 원한다' }] },
   submit_advice: { recommendation: [], rationale: '지금은 기다리십시오.', hiddenAgenda: 'SENTINEL-AGENDA' },
   write_chronicle: { headline: '고요한 계절', line: '바다는 잠잠했다.', highlight: 2, tags: ['quiet'] },
   write_chapter: { title: '첫 장', summary: '세 세력이 서로를 살폈다.' },
@@ -172,6 +172,29 @@ describe('정보 격리 (SPEC 5.2: 자기 시점 밖 정보 금지)', () => {
       expect(textOf(p)).toContain('지금은 기다리십시오'); // 조언 본문은 간다
       expect(textOf(p) + sysOf(p)).not.toContain('SENTINEL-AGENDA');
     }
+  });
+
+  it('군주는 지난 계절의 계획·발언·결과(무효 명령 포함)를 다음 계절에 받고, 모사와 사관은 계획을 보지 못한다', async () => {
+    const { client, requests } = fakeClient();
+    const { log } = await runLlmSeason({ pack, seed: 3, turns: 2, client, settings, budgetUsd: 100 });
+    const lordReqs = requests.filter((p) => toolOf(p) === 'submit_orders');
+    expect(lordReqs).toHaveLength(6);
+    for (const p of lordReqs.slice(0, 3)) {
+      expect(textOf(p)).not.toContain('PLAN-SENTINEL');
+      expect(textOf(p)).toContain('다음 정산 예상');
+      expect(textOf(p)).toContain('지을 수 있음');
+      expect(textOf(p)).toContain('판세');
+    }
+    for (const p of lordReqs.slice(3)) {
+      expect(textOf(p)).toContain('PLAN-SENTINEL');
+      expect(textOf(p)).toContain('바다를 지킨다'); // 지난 발언 (되풀이 금지용)
+      expect(textOf(p)).toContain('무효가 된 명령: ATTACK');
+    }
+    for (const p of requests.filter((p) => toolOf(p) !== 'submit_orders')) expect(textOf(p)).not.toContain('PLAN-SENTINEL');
+    // 사관은 2턴째에 지난 기록을 받는다
+    const chron = requests.filter((p) => toolOf(p) === 'write_chronicle');
+    expect(textOf(chron[1]!)).toContain('지난 기록');
+    expect(log.turns[0]!.decisions.find((d) => d.role === 'lord')?.plan).toContain('PLAN-SENTINEL');
   });
 
   it('서신은 인용문으로만 들어가고 태그를 탈출하지 못한다', () => {

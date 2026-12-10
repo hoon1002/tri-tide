@@ -7,8 +7,9 @@ export const LordOutputSchema = z.object({
   thought: z
     .string()
     .min(1)
-    .refine((s) => s.trim().split(/\s+/).length <= 40, '40단어 이하여야 한다'),
-  hiddenThought: z.string().max(300).optional(),
+    .refine((s) => s.trim().split(/\s+/).length <= 120, '120단어 이하여야 한다'),
+  hiddenThought: z.string().max(400).optional(),
+  plan: z.string().max(500).optional(),
   actions: z.array(ActionSchema).max(6),
   letters: z.array(LetterSchema).max(3).default([]),
 });
@@ -76,12 +77,13 @@ export const LORD_TOOL = {
   input_schema: {
     type: 'object' as const,
     properties: {
-      thought: { type: 'string', description: '공개되는 군주의 생각. 40단어 이하.' },
+      thought: { type: 'string', description: '공개되는 군주의 육성. 성격과 말투를 살려 2~4문장, 120단어 이하.' },
       hiddenThought: { type: 'string', description: '아무에게도 말하지 않는 속마음. 한두 문장.' },
+      plan: { type: 'string', description: '다음 계절의 나에게 넘기는 3~6계절 전략 계획(비공개). 300자 이내.' },
       actions: { type: 'array', items: actionJson, description: 'AP 한도 안의 행동 목록' },
       letters: { type: 'array', items: letterJson, maxItems: 3 },
     },
-    required: ['thought', 'actions', 'letters'],
+    required: ['thought', 'plan', 'actions', 'letters'],
   },
 };
 

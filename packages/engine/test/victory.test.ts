@@ -40,12 +40,18 @@ describe('종료 조건 (4.12)', () => {
     s.turn = s.config.maxTurns;
     expect(checkVictory(s, [])?.kind).toBe('equilibrium');
   });
-  it('대화합: 세 세력 모두 서로 동맹을 10턴 유지', () => {
+  it('대화합: 60턴 이후, 세 세력 모두 서로 동맹을 16턴 유지', () => {
     const s = game(8);
     formTreaty(s, 'might', 'wealth', 'alliance', []);
     formTreaty(s, 'wealth', 'trust', 'alliance', []);
     formTreaty(s, 'might', 'trust', 'alliance', []);
-    s.concordHold = 10;
+    s.concordHold = 20;
+    s.turn = 30;
+    expect(checkVictory(s, [])).toBeNull(); // 이야기 초반에는 대화합으로 끝나지 않는다
+    s.turn = 70;
+    s.concordHold = 14;
+    expect(checkVictory(s, [])).toBeNull();
+    s.concordHold = 16;
     expect(checkVictory(s, [])?.kind).toBe('concord');
   });
 });

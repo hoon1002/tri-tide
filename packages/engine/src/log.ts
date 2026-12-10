@@ -87,6 +87,8 @@ export const DecisionRecordSchema = z.object({
   publicThought: z.string(),
   hiddenThought: z.string().optional(),
   hiddenAgenda: z.string().optional(),
+  /** 군주가 이어 가는 여러 계절짜리 전략 계획 (LLM 모드) */
+  plan: z.string().optional(),
   actions: z.array(ActionSchema),
   letters: z.array(LetterSchema).optional(),
   fallback: z.boolean().optional(),
