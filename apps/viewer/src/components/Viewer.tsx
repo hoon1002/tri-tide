@@ -23,6 +23,7 @@ export function Viewer({ log }: { log: SeasonLog }) {
   const [speed, setSpeed] = useState(1);
   const [view, setView] = useState<View>('god');
   const [lens, setLens] = useState<FactionId | null>(null);
+  const [tilt, setTilt] = useState(true);
   const [tab, setTab] = useState<Tab>('chronicle');
   const [island, setIsland] = useState<number | null>(null);
   const idxRef = useRef(idx);
@@ -58,6 +59,7 @@ export function Viewer({ log }: { log: SeasonLog }) {
       } else if (e.key === 'ArrowRight') seek(idxRef.current + (e.shiftKey ? 10 : 1));
       else if (e.key === 'ArrowLeft') seek(idxRef.current - (e.shiftKey ? 10 : 1));
       else if (e.key === 'g') setView('god');
+      else if (e.key === 't') setTilt((v) => !v);
       else if (e.key === '1' || e.key === '2' || e.key === '3') setView(FACTIONS[Number(e.key) - 1]!);
     };
     window.addEventListener('keydown', onKey);
@@ -90,6 +92,14 @@ export function Viewer({ log }: { log: SeasonLog }) {
               </button>
             ))}
           </div>
+          <div className="views tilt-toggle" aria-label="지도 표현">
+            <button className={tilt ? '' : 'on'} onClick={() => setTilt(false)} title="평면 해도 (T)">
+              평면
+            </button>
+            <button className={tilt ? 'on' : ''} onClick={() => setTilt(true)} title="기울인 입체 해도 (T)">
+              입체
+            </button>
+          </div>
           {view === 'god' ? (
             <div className="lens">
               <span>소문 대조</span>
@@ -105,7 +115,7 @@ export function Viewer({ log }: { log: SeasonLog }) {
             </div>
           )}
         </div>
-        <div className={`map-wrap view-${view}`}>
+        <div className={`map-wrap view-${view} ${tilt ? 'tilt' : ''}`}>
           <MapView log={log} skin={skin} idx={idx} prevIdx={prevIdx} view={view} lens={lensFaction} durationMs={Math.min(1100, (BASE_MS / speed) * 0.85)} selectedIsland={island} onSelectIsland={setIsland} />
           <div className="headline-banner" key={idx}>
             <span className="hb-turn">

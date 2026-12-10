@@ -1505,3 +1505,79 @@ button {
   font-size: 10px;
   opacity: 0.8;
 }
+
+/* ---------- 입체감 (2.5D) ---------- */
+.shadows path {
+  fill: #02060c;
+  fill-opacity: 0.55;
+}
+.island .cliff {
+  stroke: #1a120a;
+  stroke-opacity: 0.25;
+  stroke-width: 0.6;
+}
+.island .cliff-tint {
+  fill-opacity: 0.22;
+  mix-blend-mode: multiply;
+  transition: fill 0.8s;
+}
+.island .contour {
+  fill: #fff6dc;
+  fill-opacity: 0.07;
+  stroke: #3a2a17;
+  stroke-opacity: 0.28;
+  stroke-width: 0.9;
+  stroke-dasharray: 3 2.5;
+  pointer-events: none;
+}
+.island .relief {
+  pointer-events: none;
+}
+.island .shoal {
+  pointer-events: none;
+}
+.fleet .ship-shadow {
+  fill: #02060c;
+  fill-opacity: 0.45;
+}
+.fleet.sailing .ship-shadow {
+  animation: shadow-bob 2.4s ease-in-out infinite;
+}
+@keyframes shadow-bob {
+  50% {
+    transform: scale(0.88);
+    fill-opacity: 0.32;
+  }
+}
+.swell {
+  animation: swell 14s linear infinite;
+}
+@keyframes swell {
+  to {
+    transform: translate(120px, 0);
+  }
+}
+/* 원근: 해도를 탁자에 눕힌 듯 기울인다 */
+.map-wrap.tilt {
+  perspective: 1900px;
+  perspective-origin: 50% 20%;
+  background: radial-gradient(ellipse at 50% 30%, #1a1712 0%, #0b0a08 80%);
+}
+.map-wrap.tilt .map {
+  transform: rotateX(17deg) scale(0.96);
+  transform-origin: 50% 62%;
+  transition: transform 0.6s ease;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.7));
+}
+.map-wrap .map {
+  transition: transform 0.6s ease;
+}
+.tilt-toggle {
+  margin-left: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swell,
+  .fleet.sailing .ship-shadow {
+    animation: none;
+  }
+}

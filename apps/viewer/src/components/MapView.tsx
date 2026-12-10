@@ -9,6 +9,22 @@ const H = 700;
 const VB0 = { x: -150, y: -12, w: 1300, h: 724 };
 
 /** 컨테이너 비율에 맞춰 바다(viewBox)를 위아래/좌우로 늘린다: 레터박스 없이 꽉 차게 */
+// 섬 높이(절벽 두께, px). 수도가 가장 높고 암초는 낮다
+function islandHeight(kind: string): number {
+  return kind === 'capital' ? 12 : kind === 'fortress' ? 10 : kind === 'reef' ? 4 : 7;
+}
+// 아래(어두운 바닥)부터 위(밝은 절벽 윗단)까지 색을 보간한 층
+function cliffLayers(h: number): [number, string][] {
+  const out: [number, string][] = [];
+  const n = Math.max(2, Math.round(h / 1.5));
+  for (let k = n; k >= 1; k--) {
+    const t = k / n; // 1 = 바닥
+    const c = (a: number, b: number) => Math.round(a + (b - a) * t);
+    out.push([+(h * t).toFixed(1), `rgb(${c(122, 52)},${c(100, 40)},${c(70, 28)})`]);
+  }
+  return out;
+}
+
 function useFitViewBox(ref: React.RefObject<SVGSVGElement | null>) {
   const [vb, setVb] = useState(VB0);
   useEffect(() => {
@@ -184,6 +200,28 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        {/* 입체감: 섬 그림자, 얕은 여울, 상면 음영(좌상단 광원), 너울 */}
+        <filter id="castShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+        <radialGradient id="shoal">
+          <stop offset="55%" stopColor="#5fb3b0" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#5fb3b0" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="relief" cx="34%" cy="28%" r="80%">
+          <stop offset="0%" stopColor="#fff8e6" stopOpacity="0.42" />
+          <stop offset="45%" stopColor="#fff8e6" stopOpacity="0" />
+          <stop offset="78%" stopColor="#1c1208" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#1c1208" stopOpacity="0.38" />
+        </radialGradient>
+        <radialGradient id="sun" cx="22%" cy="12%" r="70%">
+          <stop offset="0%" stopColor="#bfe3ff" stopOpacity="0.10" />
+          <stop offset="100%" stopColor="#bfe3ff" stopOpacity="0" />
+        </radialGradient>
+        <pattern id="swell" width="120" height="44" patternUnits="userSpaceOnUse">
+          <path d="M0,22 q15,-10 30,0 t30,0 t30,0 t30,0" fill="none" stroke="#a9d2ef" strokeOpacity="0.06" strokeWidth="1.6" />
+          <path d="M-60,44 q15,-10 30,0 t30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="#a9d2ef" strokeOpacity="0.035" strokeWidth="1.2" />
+        </pattern>
         <marker id="chev" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M1,1 L7,5 L1,9" fill="none" stroke="#86d8c9" strokeWidth="1.8" />
         </marker>
@@ -192,6 +230,16 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
       {/* 바다, 물결, 경위선, 테두리 */}
       <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} fill="url(#sea)" />
       <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} fill="url(#waves)" />
+      <g className="swell">
+        <rect x={VB.x - 120} y={VB.y - 44} width={VB.w + 240} height={VB.h + 88} fill="url(#swell)" />
+      </g>
+      <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} fill="url(#sun)" pointerEvents="none" />
+      {/* 섬 그림자는 항로보다 아래 깔린다 */}
+      <g className="shadows">
+        {log.map.islands.map((b) => (
+          <path key={b.id} d={islandPath(b.id, b.x, b.y, islandRadius(b.kind))} transform={`translate(${9 + islandHeight(b.kind)},${12 + islandHeight(b.kind)})`} filter="url(#castShadow)" />
+        ))}
+      </g>
       <g className="graticule">
         {Array.from({ length: 13 }, (_, i) => (
           <line key={`v${i}`} x1={-100 + i * 100} y1={VB.y + 14} x2={-100 + i * 100} y2={VB.y + VB.h - 14} />
@@ -256,6 +304,8 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           const g = garrisonRumor(base.id);
           const garrisonText = seen ? Math.round(isl.garrison) : g ? `≈${g.claimedStrength}` : '?';
           const sel = selectedIsland === base.id;
+          const H = islandHeight(base.kind);
+          const top = islandPath(base.id, base.x, base.y, r);
           return (
             <g
               key={base.id}
@@ -265,10 +315,18 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
                 onSelectIsland(sel ? null : base.id);
               }}
             >
-              <path className="ripple r2" d={islandPath(base.id, base.x, base.y, r, 11)} />
-              <path className="ripple r1" d={islandPath(base.id, base.x, base.y, r, 5)} />
-              <path className="land" d={islandPath(base.id, base.x, base.y, r)} fill={skin.land} filter="url(#paper)" />
-              <path className="tint" d={islandPath(base.id, base.x, base.y, r)} fill={color} fillOpacity={isl.owner ? 0.36 : 0} />
+              <path className="shoal" d={islandPath(base.id, base.x, base.y + H, r, 14)} fill="url(#shoal)" />
+              <path className="ripple r2" d={islandPath(base.id, base.x, base.y + H, r, 11)} />
+              <path className="ripple r1" d={islandPath(base.id, base.x, base.y + H, r, 5)} />
+              {/* 절벽: 섬 윤곽을 아래로 겹쳐 쌓아 높이를 만든다 */}
+              {cliffLayers(H).map(([dy, fill]) => (
+                <path key={dy} className="cliff" d={top} transform={`translate(0,${dy})`} fill={fill} />
+              ))}
+              {isl.owner && <path className="cliff-tint" d={top} transform={`translate(0,${H * 0.5})`} fill={color} />}
+              <path className="land" d={top} fill={skin.land} filter="url(#paper)" />
+              <path className="tint" d={top} fill={color} fillOpacity={isl.owner ? 0.36 : 0} />
+              {base.kind !== 'reef' && <path className="contour" d={islandPath(base.id + 3, base.x - r * 0.08, base.y - r * 0.1, r * 0.6)} />}
+              <path className="relief" d={top} fill="url(#relief)" />
               <path className="coast" d={islandPath(base.id, base.x, base.y, r - 2.5)} stroke={isl.owner ? color : '#6d6150'} strokeWidth={isl.owner ? 3.2 : 1.2} />
               {capitalOf && <circle className="capital-ring" cx={base.x} cy={base.y} r={r + 3} stroke={skin.factions[capitalOf].color} />}
               <g transform={`translate(${base.x},${base.y - 3})`}>
@@ -284,13 +342,13 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
                 </g>
               )}
               {seen && isl.buildings.length > 0 && (
-                <g transform={`translate(${base.x - (isl.buildings.length - 1) * 5},${base.y + r + 3})`}>
+                <g transform={`translate(${base.x - (isl.buildings.length - 1) * 5},${base.y + r + H * 0.6 + 3})`}>
                   {isl.buildings.map((b, k) => (
                     <circle key={k} cx={k * 10} cy={0} r={2.6} className={`bld bld-${b}`} />
                   ))}
                 </g>
               )}
-              <text className="iname" x={base.x} y={base.y + r + 17} filter="url(#halo)">
+              <text className="iname" x={base.x} y={base.y + r + H * 0.6 + 17} filter="url(#halo)">
                 {base.name}
               </text>
               {!seen && <path className="fog" d={islandPath(base.id + 50, base.x, base.y, r + 16)} filter="url(#fog)" />}
@@ -344,6 +402,7 @@ export function MapView({ log, skin, idx, prevIdx, view, lens, durationMs, selec
           const own = view !== 'god' && alliesOf(st, view).includes(f.owner);
           return (
             <g key={f.id} transform={`translate(${pos.x},${pos.y})`} className={`fleet ${f.transit ? 'sailing' : ''}`} opacity={fresh ? e : 1}>
+              <ellipse className="ship-shadow" cx={4} cy={10} rx={13} ry={3.4} />
               <ShipGlyph color={factionColor(f.owner)} scale={0.9 + Math.min(0.6, f.strength / 120)} flip={pos.dir < 0} />
               {f.fireships > 0 && (
                 <g transform="translate(12,-12)">
