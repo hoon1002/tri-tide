@@ -81,5 +81,54 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 2,
+    "title": "기도가 바람을 꺾다",
+    "fromTurn": 3,
+    "toTurn": 4,
+    "publishedAt": "2026-12-11T03:55:09.254Z",
+    "mode": "mock",
+    "recap": [
+      "안개목의 촌장들이 안개 수도회에게 열쇠를 바쳤다.",
+      "안개 속 조우, 먼저 활을 쏜 쪽이 살아남았다."
+    ],
+    "highlights": [
+      {
+        "turn": 3,
+        "headline": "기도가 바람을 꺾다",
+        "line": "종소리와 함께 바람의 방향이 꺾였다. 붉은산호섬에 철갑 맹약의 깃발이 올랐다.",
+        "highlight": 6
+      },
+      {
+        "turn": 4,
+        "headline": "물안개언덕에 안개 깃발",
+        "line": "철갑 맹약은 물안개언덕을 잃었다. 새 주인은 안개 수도회다. 안개 속 조우, 먼저 활을 쏜 쪽이 살아남았다.",
+        "highlight": 5
+      }
+    ],
+    "teaser": [
+      "바다는 조용하다. 너무 조용하다."
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 82,
+        "islands": 5,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 74,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 97,
+        "islands": 6,
+        "alive": true
+      }
+    ]
   }
 ]
