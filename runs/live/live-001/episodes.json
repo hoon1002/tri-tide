@@ -130,5 +130,54 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 3,
+    "title": "엘든 서거",
+    "fromTurn": 5,
+    "toTurn": 6,
+    "publishedAt": "2026-12-12T03:47:21.699Z",
+    "mode": "mock",
+    "recap": [
+      "종소리와 함께 바람의 방향이 꺾였다. 붉은산호섬에 철갑 맹약의 깃발이 올랐다.",
+      "철갑 맹약은 물안개언덕을 잃었다. 새 주인은 안개 수도회다. 안개 속 조우, 먼저 활을 쏜 쪽이 살아남았다."
+    ],
+    "highlights": [
+      {
+        "turn": 6,
+        "headline": "엘든 서거",
+        "line": "안개 수도회의 군주 엘든이 세상을 떠났다. 엘든이 칼에 쓰러졌다. 배후에는 철갑 맹약이 있다는 소문이 돈다.",
+        "highlight": 10
+      },
+      {
+        "turn": 5,
+        "headline": "해초숲의 불바다",
+        "line": "안개 수도회의 화공, 해초숲의 바다가 붉게 타올랐다. 붉은산호섬에 안개 수도회의 깃발이 올랐다.",
+        "highlight": 7
+      }
+    ],
+    "teaser": [
+      "황금 상단의 함대와 불배가 붉은산호섬으로 향하고 있다. 다음 계절에 닿는다. 안개 수도회는 막아 낼 수 있을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 76,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 79,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 101,
+        "islands": 7,
+        "alive": true
+      }
+    ]
   }
 ]
