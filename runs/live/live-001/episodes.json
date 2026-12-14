@@ -229,5 +229,55 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 5,
+    "title": "철갑·황금 동맹",
+    "fromTurn": 9,
+    "toTurn": 10,
+    "publishedAt": "2026-12-14T02:13:23.004Z",
+    "mode": "mock",
+    "recap": [
+      "안개 수도회는 붉은산호섬을 잃었다. 새 주인은 황금 상단이다. 은빛모래톱의 촌장들이 철갑 맹약에게 열쇠를 바쳤다.",
+      "등불곶에 안개 수도회의 깃발이 올랐다. 해초숲의 수비대가 황금 상단의 함대를 밀어냈다."
+    ],
+    "highlights": [
+      {
+        "turn": 9,
+        "headline": "철갑·황금 동맹",
+        "line": "철갑 맹약과 황금 상단이 손을 잡았다. 안개 수도회는 물안개언덕을 잃었다. 새 주인은 철갑 맹약이다.",
+        "highlight": 6
+      },
+      {
+        "turn": 10,
+        "headline": "바람개비섬에 황금 깃발",
+        "line": "바람개비섬에 황금 상단의 깃발이 올랐다.",
+        "highlight": 6
+      }
+    ],
+    "teaser": [
+      "철갑 맹약과 황금 상단의 동맹. 서로를 믿지 않는 맹약은 얼마나 갈까?",
+      "황금 상단의 함대가 해초숲으로 향하고 있다. 다음 계절에 닿는다. 안개 수도회는 막아 낼 수 있을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 100,
+        "islands": 6,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 109,
+        "islands": 7,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 70,
+        "islands": 4,
+        "alive": true
+      }
+    ]
   }
 ]
