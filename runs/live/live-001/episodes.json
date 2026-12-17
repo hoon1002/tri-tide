@@ -432,5 +432,56 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 9,
+    "title": "마그릿의 배신",
+    "fromTurn": 17,
+    "toTurn": 18,
+    "publishedAt": "2026-12-17T16:57:51.134Z",
+    "mode": "mock",
+    "recap": [
+      "황금 상단과 안개 수도회가 손을 잡았다. 황금 상단은 검은닻섬을 잃었다. 새 주인은 철갑 맹약이다.",
+      "해초숲에 철갑 맹약의 깃발이 올랐다. 철갑 맹약이 해초숲의 금고를 털어 금화 18를 챙겼다."
+    ],
+    "highlights": [
+      {
+        "turn": 18,
+        "headline": "마그릿의 배신",
+        "line": "밤사이 마그릿의 돛이 철갑 맹약의 깃발로 바뀌었다. 물안개언덕에 철갑 맹약의 깃발이 올랐다.",
+        "highlight": 9
+      },
+      {
+        "turn": 17,
+        "headline": "항로 위의 조우",
+        "line": "안개 속 조우, 먼저 활을 쏜 쪽이 살아남았다.",
+        "highlight": 4
+      }
+    ],
+    "teaser": [
+      "철갑 맹약과 안개 수도회의 동맹. 서로를 믿지 않는 맹약은 얼마나 갈까?",
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?",
+      "황금 상단과 안개 수도회의 동맹. 서로를 믿지 않는 맹약은 얼마나 갈까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 158,
+        "islands": 10,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 60,
+        "islands": 4,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 61,
+        "islands": 3,
+        "alive": true
+      }
+    ]
   }
 ]
