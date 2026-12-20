@@ -585,5 +585,56 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 12,
+    "title": "파도꼬리에 철갑 깃발",
+    "fromTurn": 23,
+    "toTurn": 24,
+    "publishedAt": "2026-12-20T15:53:00.811Z",
+    "mode": "mock",
+    "recap": [
+      "안개 수도회의 칼끝이 맹약의 상대 철갑 맹약을 향했다. 밤사이 오르벤의 돛이 철갑 맹약의 깃발로 바뀌었다.",
+      "황금 상단은 붉은산호섬에서 피만 흘리고 물러났다."
+    ],
+    "highlights": [
+      {
+        "turn": 24,
+        "headline": "파도꼬리에 철갑 깃발",
+        "line": "파도꼬리에 철갑 맹약의 깃발이 올랐다. 항로 위에서 철갑 맹약과 황금 상단의 함대가 마주쳤다.",
+        "highlight": 5
+      },
+      {
+        "turn": 23,
+        "headline": "인재 출현",
+        "line": "이름 없는 섬에서 잔나라는 인재가 나타났다.",
+        "highlight": 2
+      }
+    ],
+    "teaser": [
+      "안개 수도회의 함대가 등불곶으로 향하고 있다. 다음 계절에 닿는다. 철갑 맹약은 막아 낼 수 있을까?",
+      "황금 상단은 잿빛만 하나만 남은 벼랑 끝이다.",
+      "황금 상단과 안개 수도회의 동맹. 서로를 믿지 않는 맹약은 얼마나 갈까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 183,
+        "islands": 11,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 35,
+        "islands": 2,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 74,
+        "islands": 4,
+        "alive": true
+      }
+    ]
   }
 ]
