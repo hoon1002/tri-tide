@@ -687,5 +687,56 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 14,
+    "title": "안개, 맹약을 깨다",
+    "fromTurn": 27,
+    "toTurn": 28,
+    "publishedAt": "2026-12-22T17:43:06.335Z",
+    "mode": "mock",
+    "recap": [
+      "철갑 맹약은 등불곶을 잃었다. 새 주인은 안개 수도회다.",
+      "황금 상단은 고래뼈섬을 잃었다. 새 주인은 철갑 맹약이다. 철갑 맹약이 고래뼈섬의 금고를 털어 금화 32를 챙겼다."
+    ],
+    "highlights": [
+      {
+        "turn": 27,
+        "headline": "안개, 맹약을 깨다",
+        "line": "조약은 종이였고, 배신은 강철이었다. 안개 수도회가 철갑 맹약을 쳤다. 철갑 맹약은 파도꼬리를 잃었다. 새 주인은 안개 수도회다.",
+        "highlight": 8
+      },
+      {
+        "turn": 28,
+        "headline": "고요한 바다",
+        "line": "돛은 접혀 있었고, 항구마다 소문만 오갔다.",
+        "highlight": 0
+      }
+    ],
+    "teaser": [
+      "황금 상단과 안개 수도회의 동맹. 서로를 믿지 않는 맹약은 얼마나 갈까?",
+      "황금 상단은 잿빛만 하나만 남은 벼랑 끝이다.",
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 184,
+        "islands": 10,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 32,
+        "islands": 1,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 94,
+        "islands": 6,
+        "alive": true
+      }
+    ]
   }
 ]
