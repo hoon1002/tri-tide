@@ -839,5 +839,54 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 17,
+    "title": "항로 위의 조우",
+    "fromTurn": 33,
+    "toTurn": 34,
+    "publishedAt": "2026-12-25T17:24:38.325Z",
+    "mode": "mock",
+    "recap": [
+      "황금 상단의 칼끝이 맹약의 상대 철갑 맹약을 향했다. 철갑 맹약은 붉은산호섬을 잃었다. 새 주인은 황금 상단이다.",
+      "안개 속 조우, 먼저 활을 쏜 쪽이 살아남았다. 철갑 맹약은 파도꼬리에서 피만 흘리고 물러났다."
+    ],
+    "highlights": [
+      {
+        "turn": 33,
+        "headline": "항로 위의 조우",
+        "line": "항로 위에서 철갑 맹약과 안개 수도회의 함대가 마주쳤다. 해초숲의 수비대가 안개 수도회의 함대를 밀어냈다.",
+        "highlight": 4
+      },
+      {
+        "turn": 34,
+        "headline": "파도꼬리 사수",
+        "line": "황금 상단은 파도꼬리에서 피만 흘리고 물러났다.",
+        "highlight": 4
+      }
+    ],
+    "teaser": [
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 158,
+        "islands": 8,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 56,
+        "islands": 3,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 88,
+        "islands": 6,
+        "alive": true
+      }
+    ]
   }
 ]
