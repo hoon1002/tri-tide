@@ -1040,5 +1040,56 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 21,
+    "title": "고래뼈섬에 안개 깃발",
+    "fromTurn": 41,
+    "toTurn": 42,
+    "publishedAt": "2026-12-29T18:19:05.221Z",
+    "mode": "mock",
+    "recap": [
+      "마그릿이 철갑 맹약을 버리고 안개 수도회에게 넘어갔다.",
+      "물안개언덕에 철갑 맹약의 깃발이 올랐다. 철갑 맹약이 물안개언덕의 금고를 털어 금화 32를 챙겼다."
+    ],
+    "highlights": [
+      {
+        "turn": 41,
+        "headline": "고래뼈섬에 안개 깃발",
+        "line": "고래뼈섬에 안개 수도회의 깃발이 올랐다.",
+        "highlight": 5
+      },
+      {
+        "turn": 42,
+        "headline": "등불곶에 철갑 깃발",
+        "line": "황금 상단은 등불곶을 잃었다. 새 주인은 철갑 맹약이다. 철갑 맹약이 등불곶의 금고를 털어 금화 35를 챙겼다.",
+        "highlight": 5
+      }
+    ],
+    "teaser": [
+      "마그릿에게 철갑 맹약의 밀서가 닿았다. 답장을 쓸까, 불태울까?",
+      "바르간에게 안개 수도회의 밀서가 닿았다. 답장을 쓸까, 불태울까?",
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 199,
+        "islands": 10,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 20,
+        "islands": 1,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 85,
+        "islands": 6,
+        "alive": true
+      }
+    ]
   }
 ]
