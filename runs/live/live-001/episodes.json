@@ -1091,5 +1091,55 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 22,
+    "title": "고요한 바다",
+    "fromTurn": 43,
+    "toTurn": 44,
+    "publishedAt": "2026-12-30T22:51:11.347Z",
+    "mode": "mock",
+    "recap": [
+      "고래뼈섬에 안개 수도회의 깃발이 올랐다.",
+      "황금 상단은 등불곶을 잃었다. 새 주인은 철갑 맹약이다. 철갑 맹약이 등불곶의 금고를 털어 금화 35를 챙겼다."
+    ],
+    "highlights": [
+      {
+        "turn": 43,
+        "headline": "고요한 바다",
+        "line": "돛은 접혀 있었고, 항구마다 소문만 오갔다.",
+        "highlight": 0
+      },
+      {
+        "turn": 44,
+        "headline": "고요한 바다",
+        "line": "얼음안개의 바다는 잔잔했다. 누구도 먼저 움직이지 않았다.",
+        "highlight": 0
+      }
+    ],
+    "teaser": [
+      "황금 상단은 잿빛만 하나만 남은 벼랑 끝이다.",
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 207,
+        "islands": 10,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 24,
+        "islands": 1,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 93,
+        "islands": 6,
+        "alive": true
+      }
+    ]
   }
 ]
