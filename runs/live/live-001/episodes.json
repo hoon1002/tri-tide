@@ -1141,5 +1141,56 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 23,
+    "title": "물안개언덕에 안개 깃발",
+    "fromTurn": 45,
+    "toTurn": 46,
+    "publishedAt": "2026-12-31T18:15:24.058Z",
+    "mode": "mock",
+    "recap": [
+      "돛은 접혀 있었고, 항구마다 소문만 오갔다.",
+      "얼음안개의 바다는 잔잔했다. 누구도 먼저 움직이지 않았다."
+    ],
+    "highlights": [
+      {
+        "turn": 46,
+        "headline": "물안개언덕에 안개 깃발",
+        "line": "철갑 맹약은 물안개언덕을 잃었다. 새 주인은 안개 수도회다.",
+        "highlight": 5
+      },
+      {
+        "turn": 45,
+        "headline": "불길한 징조",
+        "line": "밤하늘에 꼬리별이 떴다. 누군가는 몰락의 징조라 했다.",
+        "highlight": 2
+      }
+    ],
+    "teaser": [
+      "황금 상단의 함대가 고래뼈섬으로 향하고 있다. 다음 계절에 닿는다. 안개 수도회는 막아 낼 수 있을까?",
+      "황금 상단은 잿빛만 하나만 남은 벼랑 끝이다.",
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 199,
+        "islands": 9,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 30,
+        "islands": 1,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 100,
+        "islands": 7,
+        "alive": true
+      }
+    ]
   }
 ]
