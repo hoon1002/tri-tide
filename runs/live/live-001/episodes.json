@@ -1192,5 +1192,56 @@
         "alive": true
       }
     ]
+  },
+  {
+    "n": 24,
+    "title": "고래뼈섬에 황금 깃발",
+    "fromTurn": 47,
+    "toTurn": 48,
+    "publishedAt": "2027-01-01T18:35:01.586Z",
+    "mode": "mock",
+    "recap": [
+      "철갑 맹약은 물안개언덕을 잃었다. 새 주인은 안개 수도회다.",
+      "밤하늘에 꼬리별이 떴다. 누군가는 몰락의 징조라 했다."
+    ],
+    "highlights": [
+      {
+        "turn": 47,
+        "headline": "고래뼈섬에 황금 깃발",
+        "line": "고래뼈섬에 황금 상단의 깃발이 올랐다. 안개 수도회는 고래뼈섬에서 피만 흘리고 물러났다.",
+        "highlight": 5
+      },
+      {
+        "turn": 48,
+        "headline": "바람이 바뀌다",
+        "line": "바람이 동풍으로 바뀌었다.",
+        "highlight": 1
+      }
+    ],
+    "teaser": [
+      "철갑 맹약의 함대가 붉은산호섬으로 향하고 있다. 다음 계절에 닿는다. 안개 수도회는 막아 낼 수 있을까?",
+      "황금 상단은 잿빛만 하나만 남은 벼랑 끝이다.",
+      "철갑 맹약이 크게 앞서 있다. 나머지 둘은 손을 잡을까?"
+    ],
+    "standings": [
+      {
+        "faction": "might",
+        "score": 205,
+        "islands": 9,
+        "alive": true
+      },
+      {
+        "faction": "wealth",
+        "score": 43,
+        "islands": 2,
+        "alive": true
+      },
+      {
+        "faction": "trust",
+        "score": 94,
+        "islands": 6,
+        "alive": true
+      }
+    ]
   }
 ]
